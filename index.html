@@ -1646,6 +1646,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
   <button class="auth-btn" id="waiting-recheck" type="button" onclick="window.recheckMemberStatus()" style="margin-bottom:8px">이용 상태 다시 확인</button>
   <button class="auth-btn" id="request-again" type="button" onclick="window.requestAgain()">로그아웃 / 다른 계정</button>
   <button class="auth-btn" id="sna-market-open-waiting" type="button" style="margin-top:8px;background:#3b5792">✨ 무료체험 신청 / 이용하기</button>
+  <button class="auth-btn" id="sna-tk-open-waiting" type="button" style="margin-top:8px;display:none">⚡ 토큰으로 원클릭 대필 · 충전</button>
  </div>
 </div>
 <section id="sna-report-dialog" class="member-shade" style="display:none;z-index:10000150;position:fixed;inset:0" role="dialog" aria-modal="true" aria-label="오류 신고 및 개선 요청"><div class="member-modal" style="width:min(95vw,600px);max-height:90dvh;overflow:auto">
@@ -1656,6 +1657,91 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="sna-report-photo-consent" type="checkbox"> 사진을 관리자에게 전송하는 데 동의합니다</label>
  <p id="sna-report-status" role="status" class="member-tip"></p><div class="member-controls"><button id="sna-report-cancel" class="member-btn" type="button">닫기</button><button id="sna-report-send" class="member-btn primary" type="button">신고 제출</button></div>
  </div></section>
+<style id="sna-tk-style">
+#sna-tk{position:fixed;inset:0;z-index:10000200;background:#030c16f0;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(14px,env(safe-area-inset-top,0px)) 12px max(30px,env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#sna-tk[hidden],#sna-tk [hidden]{display:none!important}
+.sna-tk-card{width:min(100%,460px);background:linear-gradient(155deg,#122c40,#0c1828);border:1px solid #2a7084;border-radius:20px;padding:16px;color:#eaf6ff;box-shadow:0 25px 80px #000a;box-sizing:border-box;font-family:inherit}
+.sna-tk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.sna-tk-head h2{font-size:19px;margin:0;color:#e9ffff}
+.sna-tk-x{flex:0 0 40px;height:40px;border-radius:12px;background:#173649;border:1px solid #287688;color:#c8f9fd;font-size:16px}
+.sna-tk-wallet{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0b1f2e;border:1px solid #23506a;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.sna-tk-wallet b{font-size:19px;color:#7ff3f0}
+.sna-tk-mini{font-size:12px;color:#9fc0d6;margin:0}
+.sna-tk-link{margin-left:auto;background:none;border:1px solid #4de5e3;color:#bffcfb;border-radius:999px;padding:7px 15px;font-weight:800;font-size:13px}
+.sna-tk-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.sna-tk-file{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;border:1.5px dashed #3f8ea3;border-radius:14px;background:#0e2333;font-weight:800;font-size:15px;text-align:center;cursor:pointer;padding:8px}
+.sna-tk-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.sna-tk-file small{font-weight:600;color:#9fc0d6;font-size:12px}
+.sna-tk-file.has{border-style:solid;border-color:#4de5e3;background:#103446}
+.sna-tk-file.has small{color:#7ff3f0}
+.sna-tk-field{display:block;font-size:13px;color:#b9d4e6;margin:9px 0 0}
+.sna-tk-field input,.sna-tk-field select,.sna-tk-field textarea{display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid #2c5a73;background:#081723;color:#fff;font-size:16px;box-sizing:border-box;font-family:inherit}
+.sna-tk-go{display:block;width:100%;margin-top:14px;padding:15px;border-radius:14px;border:0;background:linear-gradient(125deg,#65dfe6,#a2eaf5);color:#092331;font-weight:900;font-size:16px}
+.sna-tk-go:disabled{opacity:.55}
+.sna-tk-status{min-height:18px;margin:10px 0 0;font-size:13px;line-height:1.55;color:#bfe9ff;white-space:pre-line}
+.sna-tk-status.err{color:#ffb4b4}
+#sna-tk-result img{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px;border:1px solid #2a7084;background:#fff}
+.sna-tk-bank{background:#0b1f2e;border:1px solid #23506a;border-radius:12px;padding:11px;font-size:14px;line-height:1.5;word-break:break-all;margin:0 0 6px}
+.sna-tk-bank b{color:#fff;font-size:15px}
+.sna-tk-sum{font-size:15px;margin:10px 0 0}
+.sna-tk-sum b{color:#7ff3f0;font-size:19px}
+#sna-tk-requests{margin-top:14px}
+.sna-tk-req{display:flex;gap:8px;align-items:center;border-top:1px solid #1d4257;padding:8px 2px;font-size:13px}
+.sna-tk-req>span:first-child{flex:1}
+.sna-tk-req .st{font-weight:800;white-space:nowrap}
+.sna-tk-req .st.pending{color:#ffd88a}.sna-tk-req .st.approved{color:#8ff0b0}.sna-tk-req .st.rejected,.sna-tk-req .st.cancelled{color:#ff9f9f}
+.sna-tk-req button{background:none;border:1px solid #5a7a90;color:#cfe3f0;border-radius:8px;padding:4px 9px;font-size:12px}
+.sna-tk-back{display:block;margin:14px auto 0;background:none;border:0;color:#9fdcff;font-size:14px;text-decoration:underline}
+.sna-tk-adm .sna-tk-adm-title{font-weight:800;margin:6px 0;color:#ffd88a}
+.sna-tk-adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#122039;border:1px solid #2d4669;border-radius:12px;padding:10px;margin:8px 0}
+.sna-tk-adm-info{display:flex;flex-direction:column;gap:3px;min-width:200px;flex:1}
+.sna-tk-adm-info span{font-size:12px;color:#b3bfd6}
+.sna-tk-adm-acts{display:flex;gap:6px}
+.sna-tk-adm-acts button,#sna-tk-cfg-save,#sna-tk-grant-go{border:0;border-radius:10px;padding:9px 13px;font-weight:800}
+.sna-tk-ok,#sna-tk-cfg-save,#sna-tk-grant-go{background:#65dfe6;color:#092331}
+.sna-tk-no{background:#3a2430;color:#ffc4c4;border:1px solid #7a4152!important}
+#sna-tk-cfg-save:disabled{opacity:.5}
+.sna-tk-adm-box{background:#101b30;border:1px solid #2d4669;border-radius:12px;padding:10px 12px;margin:8px 0}
+.sna-tk-adm-box summary{cursor:pointer;font-weight:800}
+.sna-tk-adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.sna-tk-adm-box label{display:block;font-size:12px;color:#b3bfd6}
+.sna-tk-adm-box label.sna-tk-wide{margin:8px 0}
+.sna-tk-adm-box input:not([type=checkbox]),.sna-tk-adm-box select{display:block;width:100%;margin-top:3px;padding:9px;border-radius:9px;border:1px solid #3a5679;background:#0a1424;color:#fff;font-size:15px;box-sizing:border-box}
+.sna-tk-adm-box label.sna-tk-check{display:flex;gap:8px;align-items:center;font-size:13px;color:#e6eefc;margin:8px 0}
+.sna-tk-led{font-size:12px;color:#d5e2f5;border-top:1px solid #23395a;padding:6px 0;word-break:break-all}
+#btn-admin[data-tk-badge]::after,#sna-menu-more[data-tk-badge]::after{content:" · 충전 " attr(data-tk-badge);color:#ffd88a;font-weight:900}
+.global-tabs.global-tabs > #btn-oneclick.sna-tk-off.sna-tk-off,#btn-oneclick.sna-tk-off{display:none!important}
+</style>
+<section id="sna-tk" hidden role="dialog" aria-modal="true" aria-label="원클릭 대필">
+ <div class="sna-tk-card">
+  <div class="sna-tk-head"><h2>⚡ 원클릭 대필</h2><button type="button" id="sna-tk-close" class="sna-tk-x" aria-label="닫기">✕</button></div>
+  <div class="sna-tk-wallet"><span>내 토큰 <b id="sna-tk-balance">…</b>개</span><span id="sna-tk-costnote" class="sna-tk-mini"></span><button type="button" id="sna-tk-charge-open" class="sna-tk-link">충전</button></div>
+  <div id="sna-tk-make">
+   <p class="sna-tk-mini" style="margin-bottom:8px">옷장 · 총 화면 캡처를 고르고 버튼만 누르면 대필판이 완성돼요.</p>
+   <div class="sna-tk-pick">
+    <label class="sna-tk-file"><input type="file" id="sna-tk-clothes" accept="image/png,image/jpeg,image/webp" multiple>👕 옷 사진<small id="sna-tk-cn">눌러서 고르기</small></label>
+    <label class="sna-tk-file"><input type="file" id="sna-tk-guns" accept="image/png,image/jpeg,image/webp" multiple>🔫 총 사진<small id="sna-tk-gn">눌러서 고르기</small></label>
+   </div>
+   <label class="sna-tk-field">스펙<select id="sna-tk-spec"><option value="auto">자동 (추천)</option><option value="small">저스펙</option><option value="medium1">중스펙 · 한 장</option><option value="medium2">중스펙 · 두 장</option><option value="large">고스펙</option></select></label>
+   <label class="sna-tk-field" id="sna-tk-owner-wrap">상단 닉네임 (비우면 기본값)<input id="sna-tk-owner" maxlength="40" autocomplete="off"></label>
+   <label class="sna-tk-field">보조 문구 (선택)<textarea id="sna-tk-sub" maxlength="240" rows="2" placeholder="예: 양갈래 복자 노이력 클린계"></textarea></label>
+   <button type="button" id="sna-tk-run" class="sna-tk-go">⚡ 대필 만들기</button>
+   <p id="sna-tk-status" class="sna-tk-status" role="status" aria-live="polite"></p>
+   <div id="sna-tk-result" hidden><img id="sna-tk-img" alt="완성된 대필판"><button type="button" id="sna-tk-save" class="sna-tk-go">↓ 사진 저장</button></div>
+  </div>
+  <div id="sna-tk-charge" hidden>
+   <p class="sna-tk-bank">입금 계좌<br><b id="sna-tk-bank"></b></p>
+   <p class="sna-tk-mini">토큰 1개 = <b id="sna-tk-price">0</b>원 · 대필 1회 = 토큰 <b id="sna-tk-cost">1</b>개</p>
+   <label class="sna-tk-field">충전할 토큰 수<input id="sna-tk-count" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"></label>
+   <label class="sna-tk-field">입금자명<input id="sna-tk-depositor" maxlength="20" autocomplete="off" placeholder="통장에 찍히는 이름"></label>
+   <p class="sna-tk-sum">입금할 금액 <b id="sna-tk-amount">0</b>원</p>
+   <button type="button" id="sna-tk-request" class="sna-tk-go">입금했어요 · 충전 신청</button>
+   <p id="sna-tk-charge-status" class="sna-tk-status" role="status" aria-live="polite"></p>
+   <div id="sna-tk-requests"></div>
+   <button type="button" id="sna-tk-back" class="sna-tk-back">← 대필 만들기로 돌아가기</button>
+  </div>
+ </div>
+</section>
 <div id="admin-dashboard">
  <div class="admin-header">
   <h2>🛠 관리자 대시보드</h2>
@@ -1663,7 +1749,40 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  </div>
  <p id="sna-admin-open-status" class="member-tip" role="status" aria-live="polite"></p>
  <div class="admin-list-wrap">
-  <div class="admin-section-title">회원 등급 · 이용 기간 관리</div><p class="admin-subtitle">실버 · 골드 · VIP 등급과 등급 이용 기간(7일 · 30일 · 영구)을 한 번에 설정합니다.</p>
+ <section class="member-panel sna-member-panel" id="sna-member-panel" aria-labelledby="sna-member-title">
+ <h3 id="sna-member-title">👥 회원 승인 · 관리</h3><p class="member-tip" style="margin-top:-4px">승인 대기 회원이 맨 위에 보여요.</p>
+<div class="member-controls" style="margin-bottom:10px"><input id="admin-user-search" type="search" placeholder="회원 이름 검색" aria-label="회원 검색" style="flex:1"><select id="admin-user-grade-filter" aria-label="등급 검색"><option value="">모든 등급</option><option value="silver">실버</option><option value="gold">골드</option><option value="vip">VIP</option></select></div>
+<div id="admin-user-list"></div>
+ </section>
+ </div>
+ <div class="admin-list-wrap sna-tk-adm" id="sna-tk-admin">
+  <div class="admin-section-title">🪙 토큰 충전 · 원클릭 대필</div>
+  <p class="admin-subtitle">회원이 입금하고 「충전 신청」을 누르면 여기에 떠요. 통장에서 입금자명 · 금액을 확인한 뒤 승인하면 토큰이 바로 들어갑니다.</p>
+  <p class="sna-tk-adm-title" id="sna-tk-pending-title">입금 확인 대기 없음</p>
+  <div id="sna-tk-pending"></div>
+  <details class="sna-tk-adm-box" id="sna-tk-cfg-box"><summary>⚙ 토큰 설정 (가격 · 계좌 · 문구)</summary>
+   <p class="member-tip" id="sna-tk-cfg-note"></p>
+   <label class="sna-tk-check"><input type="checkbox" id="sna-tk-cfg-enabled"> 원클릭 대필 · 충전 신청 켜기</label>
+   <div class="sna-tk-adm-grid">
+    <label>토큰 1개 가격 (원)<input id="sna-tk-cfg-price" type="number" inputmode="numeric" min="1" step="1" value="1000"></label>
+    <label>대필 1회에 쓰는 토큰<input id="sna-tk-cfg-cost" type="number" inputmode="numeric" min="1" max="100" step="1" value="1"></label>
+   </div>
+   <label class="sna-tk-wide">입금 계좌 (은행 · 번호 · 예금주)<input id="sna-tk-cfg-bank" maxlength="120" autocomplete="off" placeholder="예: 카카오뱅크 3333-00-0000000 홍길동"></label>
+   <label class="sna-tk-wide">구매자 대필판 상단 닉네임 기본값<input id="sna-tk-cfg-owner" maxlength="40" autocomplete="off" placeholder="비우면 대필판 기본값"></label>
+   <label class="sna-tk-wide">구매자 대필판 문의 문구<input id="sna-tk-cfg-inquiry" maxlength="120" autocomplete="off" placeholder="예: 대필 문의는 넘버원 스나"></label>
+   <label class="sna-tk-check"><input type="checkbox" id="sna-tk-cfg-buyerowner" checked> 구매자가 상단 닉네임을 직접 바꿀 수 있게</label>
+   <label class="sna-tk-check"><input type="checkbox" id="sna-tk-cfg-memberfree" checked> 대필판 권한이 있는 회원은 무료</label>
+   <button type="button" id="sna-tk-cfg-save">설정 저장</button>
+  </details>
+  <details class="sna-tk-adm-box" id="sna-tk-grant-box"><summary>➕ 토큰 직접 넣기 · 빼기</summary>
+   <div class="sna-tk-adm-grid"><label>회원<select id="sna-tk-grant-user"><option value="">회원 선택</option></select></label><label>개수 (빼기는 -3 처럼)<input id="sna-tk-grant-amount" type="number" step="1" placeholder="예: 5"></label></div>
+   <p class="member-tip" id="sna-tk-grant-note"></p>
+   <button type="button" id="sna-tk-grant-go">적용</button>
+  </details>
+  <details class="sna-tk-adm-box" id="sna-tk-ledger-box"><summary>📒 최근 토큰 기록</summary><div id="sna-tk-ledger"></div></details>
+ </div>
+ <div class="admin-list-wrap">
+  <div class="admin-section-title">📂 관리 메뉴</div><p class="admin-subtitle">필요한 메뉴만 눌러서 열어 보세요. 열어 둔 메뉴는 다음에도 열린 채로 기억해요.</p>
   <div class="member-panel" id="admin-grade-panel">
  <h3>👑 회원 등급 · 이용 권한</h3>
  <p>신규/재승인 회원은 등급 기간 하나로 이용 기간이 결정됩니다. 기간이 끝나면 동일한 계정으로 로그인한 뒤 관리자 연장을 기다립니다. 기존 이용권의 남은 기간은 변경 전까지 유지됩니다.</p>
@@ -1672,7 +1791,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  <div id="admin-grade-permissions" class="member-controls"></div>
  <div class="member-controls"><button type="button" class="member-btn primary" id="admin-save-grades">등급 권한 저장</button><span id="admin-grade-message" class="member-tip"></span></div>
 </div>
-<div class="member-panel"><h3>📢 공지사항 작성</h3>
+<div class="member-panel" id="sna-notice-panel"><h3>📢 공지사항 작성</h3>
  <p>공지를 작성하면 승인된 회원에게 표시됩니다. 회원은 공지별로 24시간 보지 않기를 선택할 수 있습니다.</p>
  <div class="member-controls"><input id="admin-notice-title" maxlength="80" placeholder="공지 제목" style="flex:1;min-width:170px"></div>
  <div class="member-controls"><textarea id="admin-notice-body" maxlength="3000" placeholder="공지 내용을 입력하세요"></textarea></div>
@@ -1730,7 +1849,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  <h4 class="sna-admin-feedback-subtitle">🛠️ 오류 신고 · 개선 요청</h4>
  <div id="sna-admin-report-list" class="sna-admin-feedback-list"><p class="sna-empty-feedback">접수된 신고가 없습니다.</p></div>
 </div>
-<div class="member-panel"><h3>🖼 대필 전시관 관리</h3><p>대필판 저장 시 작품이 자동 게시됩니다. 이곳에서 부적절한 공개 작품을 삭제할 수 있습니다.</p><div id="admin-gallery-list"></div></div>
+<div class="member-panel" id="sna-gallery-panel"><h3>🖼 대필 전시관 관리</h3><p>대필판 저장 시 작품이 자동 게시됩니다. 이곳에서 부적절한 공개 작품을 삭제할 수 있습니다.</p><div id="admin-gallery-list"></div></div>
 <section class="member-panel" id="sna-bulk-panel" data-ops-master hidden>
  <h3>선택 회원 이용권 일괄 연장</h3><p>이 영역의 회원 선택 목록에서 연장할 회원을 체크하세요. 영구권·승인 대기·차단·관리자 계정은 제외합니다. 유효한 이용권은 남은 기간을 보존하며, 만료 회원을 포함하면 오늘부터 계산합니다.</p>
  <div class="member-controls"><label>연장 일수 <input id="sna-bulk-days" type="number" min="1" max="365" value="1" style="width:80px"></label><label><input id="sna-bulk-expired" type="checkbox"> 만료 회원 포함</label></div>
@@ -1747,14 +1866,106 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  <p id="sna-audit-status" role="status">최근 기록을 불러옵니다.</p><div id="sna-audit-list"></div>
 </section>
 
-<div class="member-controls" style="margin-bottom:10px"><input id="admin-user-search" type="search" placeholder="회원 이름 검색" aria-label="회원 검색" style="flex:1"><select id="admin-user-grade-filter" aria-label="등급 검색"><option value="">모든 등급</option><option value="silver">실버</option><option value="gold">골드</option><option value="vip">VIP</option></select></div>
-<div id="admin-user-list"></div>
-  <div class="admin-section-title" style="margin-top:30px">최근 접속</div>
-  <div id="admin-log-list"></div>
-  <div class="admin-section-title" style="margin-top:30px">작업 내역</div><div class="admin-filter-row"><input id="admin-log-search" type="search" placeholder="이름 또는 작업 검색" aria-label="작업 로그 검색"><select id="admin-log-category" aria-label="작업 종류"><option value="">모든 작업</option><option value="옷">옷</option><option value="총">총기</option><option value="대필판">대필판</option><option value="합치기">합치기</option><option value="관리자">관리자</option><option value="접속">접속</option></select></div>
-  <div id="admin-activity-list"></div>
+  <section class="member-panel" id="sna-recent-panel"><h3>최근 접속</h3>
+  <div id="admin-log-list"></div></section>
+  <section class="member-panel" id="sna-activity-panel"><h3>작업 내역</h3><div class="admin-filter-row"><input id="admin-log-search" type="search" placeholder="이름 또는 작업 검색" aria-label="작업 로그 검색"><select id="admin-log-category" aria-label="작업 종류"><option value="">모든 작업</option><option value="옷">옷</option><option value="총">총기</option><option value="대필판">대필판</option><option value="합치기">합치기</option><option value="관리자">관리자</option><option value="접속">접속</option></select></div>
+  <div id="admin-activity-list"></div></section>
  </div>
 </div>
+<style id="sna-admin-fold-style">
+#admin-dashboard .sna-member-panel{max-width:none;margin:12px 0 18px}
+#admin-dashboard .sna-fold-bar{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;background:#17253b;border:1px solid #36557b;color:#e1ebff;border-radius:14px;padding:15px 16px;font-size:16px;font-weight:800;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#admin-dashboard .sna-fold-bar:active{background:#1e3252}
+#admin-dashboard .sna-fold-label{flex:1;min-width:0}
+#admin-dashboard .sna-fold-badge{color:#ffd88a;font-size:13px;white-space:nowrap}
+#admin-dashboard .sna-fold-badge:empty{display:none}
+#admin-dashboard .sna-fold-arrow{flex:0 0 auto;color:#8fb4ff;transition:transform .15s}
+#admin-dashboard .sna-folded>.sna-fold-bar .sna-fold-arrow{transform:rotate(-90deg)}
+#admin-dashboard .sna-foldable:not(.sna-folded)>.sna-fold-bar{margin-bottom:14px;border-color:#5b86c0}
+#admin-dashboard .sna-folded>:not(.sna-fold-bar){display:none!important}
+#admin-dashboard .sna-foldable .sna-fold-src{display:none!important}
+#admin-dashboard .sna-foldable.sna-folded{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;margin-top:8px!important;margin-bottom:8px!important;min-height:0!important}
+#admin-user-list.sna-members-collapsed>.sna-member-rest{display:none!important}
+#admin-dashboard .sna-member-more{display:block;width:100%;margin:10px 0 2px;padding:14px;border-radius:12px;background:#132036;border:1px dashed #48658a;color:#b9cdee;font-weight:800;font-size:14px}
+#admin-dashboard .sna-member-badge{color:#ffd88a;font-size:15px}
+#admin-dashboard .sna-member-none{margin:4px 0 0}
+#admin-dashboard .sna-fold-tools{display:flex;justify-content:flex-end;gap:8px;margin:4px 0 2px}
+#admin-dashboard .sna-fold-tools button{background:none;border:1px solid #36557b;color:#b9cdee;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+</style>
+<script id="sna-admin-fold" type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
+(function(){
+ /* v13.5.4 관리자 창: 회원 승인은 맨 위에 펼쳐 두고, 나머지 메뉴는 눌러야 열리는 목록으로 접어 둠 (열어 둔 메뉴는 기억) */
+ const KEY='sna-admin-fold-v1';
+ const PANELS=[
+ ['sna-tk-admin','🪙 토큰 충전 · 원클릭 대필'],
+ ['admin-grade-panel','👑 회원 등급 · 이용 권한'],
+ ['sna-notice-panel','📢 공지사항'],
+ ['sna-joint-admin-panel','🤝 공동 관리자'],
+ ['sna-bulk-panel','⏩ 선택 회원 이용권 일괄 연장'],
+ ['sna-admin-reports','📝 이용 후기 · 오류 신고'],
+ ['sna-gallery-panel','🖼 대필 전시관 관리'],
+ ['sna-admin-stats','📊 관리자 통계'],
+ ['sna-share-panel','🕵️ 계정 공유 의심 회원'],
+ ['admin-release-panel','🗓️ 업데이트 내역 관리'],
+ ['sna-audit-panel','🧾 관리자 작업 기록'],
+ ['sna-recent-panel','🕒 최근 접속'],
+ ['sna-activity-panel','📋 작업 내역']
+ ];
+ let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(_){saved={};}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}};
+ const bars=new Map();
+ function setOpen(panel,bar,open){panel.classList.toggle('sna-folded',!open);bar.setAttribute('aria-expanded',String(open));}
+ for(const [id,label] of PANELS){
+ const panel=document.getElementById(id);if(!panel||panel.querySelector(':scope>.sna-fold-bar'))continue;
+ panel.classList.add('sna-foldable');
+ const src=panel.querySelector(':scope>h3,:scope>.admin-section-title,:scope>.sna-stats-head>h3,:scope>.sna-admin-feedback-head h3');
+ if(src)src.classList.add('sna-fold-src');
+ const bar=document.createElement('button');bar.type='button';bar.className='sna-fold-bar';bar.setAttribute('aria-controls',id);
+ const text=document.createElement('span');text.className='sna-fold-label';text.textContent=label;
+ const badge=document.createElement('span');badge.className='sna-fold-badge';
+ const arrow=document.createElement('span');arrow.className='sna-fold-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='▾';
+ bar.append(text,badge,arrow);
+ bar.addEventListener('click',()=>{const open=panel.classList.contains('sna-folded');setOpen(panel,bar,open);saved[id]=open;save();});
+ panel.prepend(bar);setOpen(panel,bar,saved[id]===true);bars.set(id,{panel,bar,badge});
+ }
+ /* 메뉴 목록 위에 「모두 접기 / 모두 펼치기」 */
+ const first=bars.get('admin-grade-panel')?.panel;
+ if(first&&first.parentElement){
+ const tools=document.createElement('div');tools.className='sna-fold-tools';
+ const mk=(t,open)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{for(const [id,{panel,bar}] of bars){if(id==='sna-tk-admin')continue;setOpen(panel,bar,open);saved[id]=open;}save();};return b;};
+ tools.append(mk('모두 접기',false),mk('모두 펼치기',true));
+ first.parentElement.insertBefore(tools,first);
+ }
+ /* 회원 목록: 승인 대기 회원만 바로 보이고, 나머지 회원은 「보기」를 눌러야 펼쳐짐 (검색·등급 필터 중에는 모두 표시) */
+ const list=document.getElementById('admin-user-list');
+ const title=document.getElementById('sna-member-title');
+ const titleBadge=document.createElement('span');titleBadge.className='sna-member-badge';title?.append(titleBadge);
+ const more=document.createElement('button');more.type='button';more.className='sna-member-more';
+ let showRest=false,obs=null;
+ const filtering=()=>!!((document.getElementById('admin-user-search')?.value||'').trim()||document.getElementById('admin-user-grade-filter')?.value);
+ function arrange(){
+ if(!list)return;
+ obs?.disconnect();
+ const cards=[...list.querySelectorAll(':scope>.admin-card')];
+ let pending=0,rest=0,lastPending=null;
+ for(const c of cards){const isPending=(c.querySelector('.admin-card-status')?.textContent||'').trim()==='승인 대기';c.classList.toggle('sna-member-rest',!isPending);if(isPending){pending++;lastPending=c;}else rest++;}
+ const filter=filtering(),open=showRest||filter;
+ list.classList.toggle('sna-members-collapsed',!open);
+ titleBadge.textContent=pending?` · 대기 ${pending}명`:'';
+ let none=list.querySelector(':scope>.sna-member-none');
+ if(!pending&&cards.length&&!filter){if(!none){none=document.createElement('p');none.className='sna-member-none member-tip';none.textContent='지금 승인 대기 중인 회원은 없어요.';}list.prepend(none);}else none?.remove();
+ if(rest&&!filter){more.textContent=open?`다른 회원 ${rest}명 접기 ▴`:`승인 · 만료 · 중지 회원 ${rest}명 보기 ▾`;if(lastPending)lastPending.after(more);else if(none)none.after(more);else list.prepend(more);}
+ else more.remove();
+ obs?.observe(list,{childList:true});
+ }
+ more.addEventListener('click',()=>{showRest=!showRest;arrange();if(!showRest)document.getElementById('sna-member-panel')?.scrollIntoView({block:'start'});});
+ if(list){obs=new MutationObserver(arrange);obs.observe(list,{childList:true});arrange();}
+ window.SnaAdminFoldBadge=(id,value)=>{const b=bars.get(id);if(b)b.badge.textContent=value||'';};
+ window.SnaAdminFoldOpen=(id,open=true)=>{const b=bars.get(id);if(!b)return;setOpen(b.panel,b.bar,open);};
+ const pending=document.getElementById('btn-admin')?.getAttribute('data-tk-badge');
+ if(pending)window.SnaAdminFoldBadge('sna-tk-admin','입금 확인 '+pending+'건');
+})();
+</script>
 
 
 
@@ -2632,10 +2843,12 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  const until=data.gradeExpiresAt;
  return Number.isFinite(Number(until))&&Number(until)>0&&Date.now()>=Number(until)?'silver':grade;
  };
+ let snaTokenPass=false;
  window.canUseFeature=feature=>{
  if(feature==='gallery'||feature==='reviews'||feature==='chat')return !!authUser && (isAdminMode||(currentMember?.status==='approved'&&!expired(currentMember)));
  if(!FEATURE_NAMES[feature])return true;
  if(isAdminMode)return true;
+ if(snaTokenPass&&(feature==='clothes'||feature==='guns'||feature==='board'))return true;
  if(window.SnaTrial?.active===feature&&(authUser?.isAnonymous||currentMember?.status==='pending'))return true;
  if(!currentMember||currentMember.status!=='approved'||expired(currentMember))return false;
  return (gradeRights[effectiveGrade(currentMember)]||[]).includes(feature);
@@ -3275,7 +3488,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  if(auth.currentUser?.uid!==user.uid||authUser?.uid!==user.uid)return;
  if(!role.admin)return window.uiAlert?.('관리자 권한이 없습니다.');
  isAdminMode=true;isMasterAdmin=role.master;window.SnaReviews?.setRole(true);
- button.style.display='';snaStartJointRoleWatch(user,role);snaShowAdminDashboard(user);
+ button.style.display='';snaStartJointRoleWatch(user,role);liveUnsubscribes.push(...snaTokenWatch(user,true));snaShowAdminDashboard(user);
  }catch(e){console.error(e);window.uiAlert?.('관리자 권한 확인에 실패했어요. 다시 로그인해 주세요.');}
  finally{snaAdminOpening=false;button.disabled=false;button.textContent=label;}
  };
@@ -3353,12 +3566,13 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  savedName=isMasterAdmin?ADMIN_NAME:'공동 관리자';
  currentMember={name:ADMIN_NAME,grade:'vip',status:'approved',membershipMode:'gradeOnly',gradeDuration:'permanent',gradeExpiresAt:null};
  accessExpiry=Infinity;authScreen.style.display='none';refreshGradeUI();
- liveUnsubscribes.push(startGradeSubscription(),startNoticesSubscription(),startGallerySubscription());
+ liveUnsubscribes.push(startGradeSubscription(),startNoticesSubscription(),startGallerySubscription(),...snaTokenWatch(user,true));
  return;
  }
  isAdminMode=false;isMasterAdmin=false;
  window.SnaReviews?.setRole(false);
  document.getElementById('btn-admin').style.display='none';
+ liveUnsubscribes.push(...snaTokenWatch(user,false));
  const memberRef=doc(db,'users',user.uid);
  const member=await getDoc(memberRef);
  if(!member.exists()){
@@ -4181,6 +4395,386 @@ function crOpen(message){if(!isAdminMode)return;CR.dialogStop?.();CR.message={..
 chatEl('sna-read-dialog').addEventListener('close',()=>{CR.dialogStop?.();CR.dialogStop=null;CR.message=null;});
 document.addEventListener('close',crObserve,true);window.addEventListener('focus',crObserve);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')crObserve();});
 window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.opened)void crStart();
+
+ /* ---- v13.5 토큰 충전 · 원클릭 대필: 서버 없이 이 사이트(구매자 브라우저)에서 만들고, Firestore에는 토큰 기록만 남김 ---- */
+ const SNA_TK_CFG_REF=doc(db,'appSettings','tokenConfig');
+ const snaTkIntOf=(v,min,max,fallback)=>{const n=Math.round(Number(v));return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback;};
+ const snaTkWon=n=>Number(n||0).toLocaleString('ko-KR');
+ const snaTkSleep=ms=>new Promise(r=>setTimeout(r,ms));
+ const tk$=id=>document.getElementById(id);
+ function snaTkNormalize(d){return {enabled:d?.enabled===true,price:snaTkIntOf(d?.price,1,10000000,1000),cost:snaTkIntOf(d?.cost,1,100,1),bank:String(d?.bank||'').slice(0,120),ownerText:String(d?.ownerText||'').slice(0,40),inquiryText:String(d?.inquiryText||'').slice(0,120),allowBuyerOwner:d?.allowBuyerOwner!==false,memberFree:d?.memberFree!==false};}
+ let snaTkCfg=snaTkNormalize(null),snaTkCfgExists=false;
+ let snaTkBalance=0,snaTkWalletReady=false,snaTkRequests=[],snaTkPending=[];
+ let snaTkStops=[],snaTkPanelStops=[],snaTkLedgerStop=null,snaTkBusy=false,snaTkResult=null;
+ const snaTkFiles={clothes:[],guns:[]};
+ const snaTkErr=e=>e?.code==='permission-denied'?'권한이 없어요. 관리자가 Firestore 규칙에 토큰 규칙을 붙여넣고 「게시」했는지 확인해 주세요.':e?.message||String(e);
+ const snaTkTime=t=>{const n=Number(t);if(!Number.isFinite(n)||n<=0)return '';return new Date(n).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});};
+ function snaTkCanBoard(){return isAdminMode||(!!currentMember&&currentMember.status==='approved'&&!expired(currentMember)&&(gradeRights[effectiveGrade(currentMember)]||[]).includes('board'));}
+ function snaTkIsFree(){return isAdminMode||(snaTkCfg.memberFree&&snaTkCanBoard());}
+ function snaTkStatus(text,error=false){const el=tk$('sna-tk-status');if(el){el.textContent=text||'';el.classList.toggle('err',!!error);}}
+ function snaTkChargeStatus(text,error=false){const el=tk$('sna-tk-charge-status');if(el){el.textContent=text||'';el.classList.toggle('err',!!error);}}
+ function snaTkUpdateAmount(){const n=snaTkIntOf(tk$('sna-tk-count')?.value,0,100,0);const el=tk$('sna-tk-amount');if(el)el.textContent=snaTkWon(n*snaTkCfg.price);}
+ function snaTkSync(){
+ const on=!!authUser&&!authUser.isAnonymous&&(isAdminMode||snaTkCfg.enabled);
+ const waiting=tk$('sna-tk-open-waiting');if(waiting)waiting.style.display=on?'':'none';
+ tk$('btn-oneclick')?.classList.toggle('sna-tk-off',!on);
+ const free=snaTkIsFree(),set=(id,v)=>{const el=tk$(id);if(el)el.textContent=v;};
+ set('sna-tk-balance',snaTkWalletReady?String(snaTkBalance):'…');
+ set('sna-tk-price',snaTkWon(snaTkCfg.price));set('sna-tk-cost',String(snaTkCfg.cost));
+ set('sna-tk-bank',snaTkCfg.bank||'관리자가 아직 계좌를 등록하지 않았어요');
+ set('sna-tk-costnote',free?(isAdminMode?'관리자 · 무료':'대필판 회원 · 무료'):`대필 1회 = 토큰 ${snaTkCfg.cost}개`);
+ const run=tk$('sna-tk-run');if(run&&!snaTkBusy)run.textContent=free?'⚡ 대필 만들기':`⚡ 대필 만들기 · 토큰 ${snaTkCfg.cost}개`;
+ const owner=tk$('sna-tk-owner-wrap');if(owner)owner.style.display=(free||snaTkCfg.allowBuyerOwner)?'':'none';
+ const charge=tk$('sna-tk-charge-open');if(charge)charge.style.display=free&&isAdminMode?'none':'';
+ snaTkUpdateAmount();
+ }
+ /* 로그인할 때 시작: 토큰 설정(모두) + 충전 대기 목록(관리자) */
+ function snaTokenWatch(user,admin){
+ snaTkStopAll();
+ if(!user||user.isAnonymous)return [];
+ snaTkStops.push(onSnapshot(SNA_TK_CFG_REF,snap=>{
+ snaTkCfgExists=snap.exists();snaTkCfg=snaTkNormalize(snap.exists()?snap.data():null);
+ snaTkSync();if(isAdminMode)snaTkFillAdminForm();
+ },e=>{console.warn('토큰 설정 읽기 실패',e);snaTkSync();if(isAdminMode)snaTkFillAdminForm(snaTkErr(e));}));
+ if(admin)snaTkStops.push(onSnapshot(query(collection(db,'chargeRequests'),where('status','==','pending')),snap=>{
+ snaTkPending=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));snaTkRenderPending();
+ },e=>{console.warn('충전 신청 목록 읽기 실패',e);const t=tk$('sna-tk-pending-title');if(t)t.textContent='충전 신청을 불러오지 못했어요: '+snaTkErr(e);}));
+ return [snaTkStopAll];
+ }
+ function snaTkStopAll(){
+ for(const stop of snaTkStops)try{stop();}catch(_){}
+ snaTkStops=[];snaTkPanelStop();snaTkLedgerOff();
+ snaTkPending=[];snaTkCfg=snaTkNormalize(null);snaTkCfgExists=false;snaTkRenderPending();
+ if(!snaTkBusy){const o=tk$('sna-tk');if(o)o.hidden=true;snaTkClearResult();}
+ snaTkSync();
+ }
+ /* ---------- 관리자 ---------- */
+ function snaTkRenderPending(){
+ const n=isAdminMode?snaTkPending.length:0;
+ for(const id of ['btn-admin','sna-menu-more']){const el=tk$(id);if(!el)continue;if(n)el.setAttribute('data-tk-badge',String(n));else el.removeAttribute('data-tk-badge');}
+ const title=tk$('sna-tk-pending-title');if(title)title.textContent=n?`입금 확인 대기 ${n}건`:'입금 확인 대기 없음';
+ window.SnaAdminFoldBadge?.('sna-tk-admin',n?`입금 확인 ${n}건`:'');
+ const host=tk$('sna-tk-pending');if(!host)return;host.replaceChildren();
+ for(const r of (isAdminMode?snaTkPending:[])){
+ const row=document.createElement('div');row.className='sna-tk-adm-row';
+ const info=document.createElement('div');info.className='sna-tk-adm-info';
+ const top=document.createElement('b');top.textContent=`입금자 ${r.depositor||'?'} · ${snaTkWon(r.amount)}원 → 토큰 ${r.tokens}개`;
+ const sub=document.createElement('span');sub.textContent=`${r.name||'이름 없음'}${r.email?' · '+r.email:''} · ${snaTkTime(r.createdAt)}`;
+ info.append(top,sub);
+ const acts=document.createElement('div');acts.className='sna-tk-adm-acts';
+ const ok=document.createElement('button');ok.type='button';ok.className='sna-tk-ok';ok.textContent='입금 확인 · 승인';ok.onclick=()=>snaTkDecide(r.id,true);
+ const no=document.createElement('button');no.type='button';no.className='sna-tk-no';no.textContent='거절';no.onclick=()=>snaTkDecide(r.id,false);
+ acts.append(ok,no);row.append(info,acts);host.append(row);
+ }
+ }
+ async function snaTkDecide(id,ok){
+ if(!isAdminMode||!auth.currentUser)return;
+ const r=snaTkPending.find(x=>x.id===id);if(!r)return;
+ const message=ok?`통장에 입금자 「${r.depositor}」 ${snaTkWon(r.amount)}원이 들어온 걸 확인했나요?\n${r.name||'회원'}님에게 토큰 ${r.tokens}개를 넣어요.`:`입금자 「${r.depositor}」 ${snaTkWon(r.amount)}원 충전 신청을 거절할까요?`;
+ if(!await window.uiConfirm?.(message))return;
+ const reqRef=doc(db,'chargeRequests',id),by=auth.currentUser.uid,now=Date.now();
+ try{
+ await runTransaction(db,async tx=>{
+ const snap=await tx.get(reqRef);
+ if(!snap.exists()||snap.data().status!=='pending')throw Object.assign(Error('이미 처리된 신청이에요.'),{code:'tk/already'});
+ const d=snap.data();
+ if(ok){
+ const tokens=Math.round(Number(d.tokens));if(!(tokens>=1))throw Error('신청한 토큰 수가 올바르지 않아요.');
+ const walletRef=doc(db,'tokenWallets',d.uid),wallet=await tx.get(walletRef);
+ const next=(wallet.exists()?Number(wallet.data().balance)||0:0)+tokens,name=String(d.name||'').slice(0,40);
+ tx.set(walletRef,{uid:d.uid,name,balance:next,updatedAt:now},{merge:true});
+ tx.set(doc(collection(db,'tokenLedger')),{uid:d.uid,name,delta:tokens,type:'charge',balance:next,at:now,by,note:`입금자 ${String(d.depositor||'').slice(0,20)} · ${snaTkWon(d.amount)}원`});
+ }
+ tx.update(reqRef,{status:ok?'approved':'rejected',decidedAt:now,decidedBy:by});
+ });
+ }catch(e){console.error('충전 처리 실패',e);window.uiAlert?.('처리 실패: '+snaTkErr(e));}
+ }
+ function snaTkFillAdminForm(error=''){
+ const f=id=>tk$('sna-tk-cfg-'+id);if(!f('price'))return;
+ const typing=document.activeElement?.id?.startsWith('sna-tk-cfg-');
+ if(!typing){
+ f('enabled').checked=snaTkCfg.enabled;f('price').value=snaTkCfg.price;f('cost').value=snaTkCfg.cost;f('bank').value=snaTkCfg.bank;
+ f('owner').value=snaTkCfg.ownerText;f('inquiry').value=snaTkCfg.inquiryText;f('buyerowner').checked=snaTkCfg.allowBuyerOwner;f('memberfree').checked=snaTkCfg.memberFree;
+ }
+ const note=f('note');if(note)note.textContent=error?'설정을 읽지 못했어요: '+error:!snaTkCfgExists?'아직 저장된 설정이 없어요. 가격·계좌를 적고 「원클릭 대필 · 충전 신청 켜기」를 체크한 뒤 저장해야 회원에게 보여요.':isMasterAdmin?'':'설정 저장은 최고 관리자만 할 수 있어요.';
+ const save=f('save');if(save)save.disabled=!isMasterAdmin;
+ }
+ async function snaTkSaveConfig(){
+ if(!isMasterAdmin||!auth.currentUser)return window.uiAlert?.('토큰 설정은 최고 관리자만 저장할 수 있어요.');
+ const f=id=>tk$('sna-tk-cfg-'+id);
+ const price=Number(f('price').value),cost=Number(f('cost').value);
+ if(!Number.isInteger(price)||price<1||price>10000000)return window.uiAlert?.('토큰 1개 가격을 원 단위 숫자로 적어 주세요. (예: 1000)');
+ if(!Number.isInteger(cost)||cost<1||cost>100)return window.uiAlert?.('대필 1회 토큰 수는 1~100 사이로 적어 주세요.');
+ const next=snaTkNormalize({enabled:f('enabled').checked,price,cost,bank:f('bank').value.trim(),ownerText:f('owner').value.trim(),inquiryText:f('inquiry').value.trim(),allowBuyerOwner:f('buyerowner').checked,memberFree:f('memberfree').checked});
+ if(next.enabled&&!next.bank)return window.uiAlert?.('입금 계좌를 먼저 적어 주세요.');
+ const btn=f('save');btn.disabled=true;
+ try{await setDoc(SNA_TK_CFG_REF,{...next,updatedAt:Date.now(),updatedBy:auth.currentUser.uid});window.uiAlert?.(next.enabled?'저장했어요. 이제 회원 화면에 원클릭 대필 · 충전 신청이 보여요.':'저장했어요. (지금은 꺼짐 상태라 회원에게 보이지 않아요)');}
+ catch(e){console.error('토큰 설정 저장 실패',e);window.uiAlert?.('저장 실패: '+snaTkErr(e));}
+ finally{btn.disabled=!isMasterAdmin;}
+ }
+ function snaTkFillMembers(){
+ const sel=tk$('sna-tk-grant-user');if(!sel)return;const current=sel.value;
+ const label={approved:'승인',pending:'대기',expired:'만료',revoked:'중지'};
+ const rows=(adminUserSnapshot?.docs||[]).filter(d=>!d.data().migratedTo&&d.id!==ADMIN_NAME).map(d=>{const x=d.data();return {uid:x.authUid||d.id,text:`${x.name||'이름 없음'} · ${label[x.status]||x.status||'?'}`};}).sort((a,b)=>a.text.localeCompare(b.text,'ko'));
+ sel.replaceChildren(new Option(rows.length?'회원 선택':'회원 목록을 불러오는 중…',''),...rows.map(r=>new Option(r.text,r.uid)));
+ if(rows.some(r=>r.uid===current))sel.value=current;
+ }
+ async function snaTkShowGrantBalance(){
+ const uid=tk$('sna-tk-grant-user')?.value,out=tk$('sna-tk-grant-note');if(!out)return;
+ if(!uid){out.textContent='';return;}
+ out.textContent='토큰 확인 중…';
+ try{const s=await getDoc(doc(db,'tokenWallets',uid));if(tk$('sna-tk-grant-user')?.value===uid)out.textContent=`지금 토큰 ${s.exists()?Number(s.data().balance)||0:0}개`;}
+ catch(e){out.textContent='토큰 확인 실패: '+snaTkErr(e);}
+ }
+ async function snaTkGrant(){
+ if(!isAdminMode||!auth.currentUser)return;
+ const sel=tk$('sna-tk-grant-user'),uid=sel?.value,delta=Number(tk$('sna-tk-grant-amount')?.value);
+ if(!uid)return window.uiAlert?.('회원을 골라 주세요.');
+ if(!Number.isInteger(delta)||!delta||Math.abs(delta)>1000)return window.uiAlert?.('-1000 ~ 1000 사이 숫자를 적어 주세요. (빼려면 -3 처럼)');
+ const name=(sel.selectedOptions[0]?.textContent||'').split(' · ')[0].slice(0,40);
+ if(!await window.uiConfirm?.(`${name}님 토큰을 ${delta>0?delta+'개 넣을':(-delta)+'개 뺄'}까요?`))return;
+ const now=Date.now(),by=auth.currentUser.uid,walletRef=doc(db,'tokenWallets',uid),ledgerRef=doc(collection(db,'tokenLedger'));
+ const btn=tk$('sna-tk-grant-go');btn.disabled=true;
+ try{
+ const next=await runTransaction(db,async tx=>{
+ const wallet=await tx.get(walletRef),bal=wallet.exists()?Number(wallet.data().balance)||0:0,next=bal+delta;
+ if(next<0)throw Object.assign(Error(`가진 토큰(${bal}개)보다 많이 뺄 수 없어요.`),{code:'tk/negative'});
+ tx.set(walletRef,{uid,name,balance:next,updatedAt:now},{merge:true});
+ tx.set(ledgerRef,{uid,name,delta,type:delta>0?'grant':'adjust',balance:next,at:now,by,note:'관리자 직접 '+(delta>0?'지급':'회수')});
+ return next;
+ });
+ tk$('sna-tk-grant-note').textContent=`완료 · 지금 토큰 ${next}개`;tk$('sna-tk-grant-amount').value='';
+ }catch(e){console.error('토큰 지급 실패',e);window.uiAlert?.('처리 실패: '+snaTkErr(e));}
+ finally{btn.disabled=false;}
+ }
+ function snaTkLedgerOn(){
+ if(snaTkLedgerStop||!isAdminMode)return;
+ const host=tk$('sna-tk-ledger');if(host)host.textContent='불러오는 중…';
+ snaTkLedgerStop=onSnapshot(query(collection(db,'tokenLedger'),orderBy('at','desc'),limit(30)),snap=>{
+ if(!host)return;host.replaceChildren();
+ if(snap.empty){host.textContent='아직 기록이 없어요.';return;}
+ const kind={charge:'충전',use:'대필 사용',grant:'직접 지급',adjust:'직접 회수'};
+ for(const d of snap.docs){const x=d.data(),row=document.createElement('div');row.className='sna-tk-led';
+ row.textContent=`${snaTkTime(x.at)} · ${x.name||String(x.uid||'').slice(0,6)} · ${x.delta>0?'+':''}${x.delta} (${kind[x.type]||x.type}) · 남음 ${x.balance??'?'}${x.note?' · '+x.note:''}`;host.append(row);}
+ },e=>{if(host)host.textContent='기록을 불러오지 못했어요: '+snaTkErr(e);});
+ }
+ function snaTkLedgerOff(){if(snaTkLedgerStop){try{snaTkLedgerStop();}catch(_){}snaTkLedgerStop=null;}}
+ /* ---------- 구매자 화면 ---------- */
+ function snaTkPanelStop(){for(const stop of snaTkPanelStops)try{stop();}catch(_){}snaTkPanelStops=[];snaTkWalletReady=false;snaTkRequests=[];}
+ function snaTkPanelStart(uid){
+ snaTkPanelStop();
+ snaTkPanelStops.push(onSnapshot(doc(db,'tokenWallets',uid),snap=>{snaTkBalance=snap.exists()?Number(snap.data().balance)||0:0;snaTkWalletReady=true;snaTkSync();},e=>{console.warn('토큰 잔액 읽기 실패',e);snaTkBalance=0;snaTkWalletReady=true;snaTkSync();snaTkStatus('토큰을 불러오지 못했어요. '+snaTkErr(e),true);}));
+ snaTkPanelStops.push(onSnapshot(query(collection(db,'chargeRequests'),where('uid','==',uid)),snap=>{snaTkRequests=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));snaTkRenderRequests();},e=>console.warn('충전 신청 내역 읽기 실패',e)));
+ }
+ function snaTkRenderRequests(){
+ const host=tk$('sna-tk-requests');if(!host)return;host.replaceChildren();
+ const list=snaTkRequests.slice(0,6);if(!list.length)return;
+ const head=document.createElement('p');head.className='sna-tk-mini';head.textContent='내 충전 신청';host.append(head);
+ const label={pending:'입금 확인 중',approved:'충전 완료',rejected:'거절됨',cancelled:'취소함'};
+ for(const r of list){
+ const row=document.createElement('div');row.className='sna-tk-req';
+ const a=document.createElement('span');a.textContent=`${snaTkTime(r.createdAt)} · 토큰 ${r.tokens}개 · ${snaTkWon(r.amount)}원`;
+ const st=document.createElement('span');st.className='st '+String(r.status||'');st.textContent=label[r.status]||String(r.status||'');
+ row.append(a,st);
+ if(r.status==='pending'){const c=document.createElement('button');c.type='button';c.textContent='취소';c.onclick=()=>snaTkCancel(r.id);row.append(c);}
+ host.append(row);
+ }
+ }
+ async function snaTkCancel(id){
+ if(!await window.uiConfirm?.('이 충전 신청을 취소할까요? 이미 입금했다면 취소하지 마세요.'))return;
+ try{await updateDoc(doc(db,'chargeRequests',id),{status:'cancelled',decidedAt:Date.now()});}catch(e){snaTkChargeStatus('취소 실패: '+snaTkErr(e),true);}
+ }
+ function snaTkView(view){
+ tk$('sna-tk-make').hidden=view!=='make';tk$('sna-tk-charge').hidden=view!=='charge';
+ if(view==='charge'){snaTkChargeStatus('');snaTkUpdateAmount();}
+ }
+ function snaTkClearResult(){if(snaTkResult?.url)try{URL.revokeObjectURL(snaTkResult.url);}catch(_){}snaTkResult=null;const box=tk$('sna-tk-result');if(box)box.hidden=true;tk$('sna-tk-img')?.removeAttribute('src');}
+ window.SnaTokenOpen=(view='make')=>{
+ const user=auth.currentUser;
+ if(!user||user.isAnonymous||authUser?.uid!==user.uid)return window.uiAlert?.('회원가입 · 로그인 후 이용할 수 있어요.');
+ if(!isAdminMode&&currentMember?.status==='revoked')return window.uiAlert?.('이용이 중지된 계정이에요. 관리자에게 문의해 주세요.');
+ if(!isAdminMode&&!snaTkCfg.enabled)return window.uiAlert?.('지금은 원클릭 대필을 쉬고 있어요.');
+ if(snaTkIsFree()){const o=tk$('sna-tk-owner'),s=tk$('sna-tk-sub');if(o&&!o.value)o.value=tk$('b_ownerText')?.value||'';if(s&&!s.value)s.value=tk$('b_subText')?.value||'';}
+ tk$('sna-tk').hidden=false;snaTkView(view);
+ if(!snaTkBusy){snaTkStatus('');snaTkPanelStart(user.uid);}
+ snaTkSync();
+ };
+ function snaTkClose(){
+ if(snaTkBusy){snaTkStatus('대필판을 만드는 중이에요. 끝날 때까지 잠시만 기다려 주세요.');return;}
+ tk$('sna-tk').hidden=true;snaTkPanelStop();
+ }
+ function snaTkRenderPicks(){
+ for(const [kind,id] of [['clothes','sna-tk-cn'],['guns','sna-tk-gn']]){
+ const n=snaTkFiles[kind].length,el=tk$(id);if(!el)continue;
+ el.textContent=n?n+'장 골랐어요':'눌러서 고르기';el.closest('label')?.classList.toggle('has',!!n);
+ }
+ }
+ function snaTkPick(kind,input){
+ const files=[...(input.files||[])].filter(f=>String(f.type||'').startsWith('image/')||/\.(png|jpe?g|webp)$/i.test(f.name||''));
+ input.value='';
+ if(!files.length)return;
+ snaTkFiles[kind]=files.slice(0,12);snaTkClearResult();snaTkRenderPicks();
+ snaTkStatus(files.length>12?'한 번에 12장까지만 쓸 수 있어요. 앞의 12장만 사용할게요.':'');
+ }
+ async function snaTkWait(test,ms,message){const end=Date.now()+ms;while(Date.now()<end){try{if(test())return;}catch(_){}await snaTkSleep(120);}throw Error(message);}
+ async function snaTkExtract(k,files){
+ window.switchTab?.(k==='c'?'clothes':'guns',true);
+ const input=tk$(k+'_fileInput'),list=tk$(k+'_photoList');
+ if(!input||!list)throw Error('편집기의 사진 칸을 찾지 못했어요. 새로고침 후 다시 해 주세요.');
+ list.replaceChildren();
+ const ev=new Event('change');ev.snaFiles=files;input.dispatchEvent(ev);
+ await snaTkWait(()=>list.querySelectorAll('.photo-button').length>=files.length,30000,'사진을 열지 못했어요. 게임 화면 캡처(PNG·JPG)로 다시 골라 주세요.');
+ await snaTkSleep(150);
+ await window[k+'_autoExtractAll']();
+ let last=-1,stable=0;
+ for(let t=0;t<160&&stable<2;t++){const n=document.querySelectorAll(`#${k}_results .card img`).length;if(n===last)stable++;else stable=0;last=n;await snaTkSleep(250);}
+ const per=[...list.querySelectorAll('.photo-button')].map(b=>{const m=/·\s*(\d+)/.exec(b.textContent||'');return m?Number(m[1]):0;});
+ if(last>0)await window[k+'_sendToBoard']();
+ return per;
+ }
+ function snaTkLayout(texts,spec){
+ const fire=(el,...types)=>types.forEach(t=>el.dispatchEvent(new Event(t,{bubbles:true})));
+ const smart=tk$('sna-board-smart');if(smart&&!smart.checked){smart.checked=true;fire(smart,'change');}
+ const set=(id,v)=>{const el=tk$(id);if(!el||v==null)return;el.value=v;fire(el,'input','change');};
+ set('b_ownerText',texts.owner);set('b_inquiryText',texts.inquiry);set('b_subText',texts.sub);
+ tk$('sna-board-layout-apply')?.click();
+ const size=tk$('b_boardSize'),pages=tk$('b_mediumPages');
+ const pick=(s,p)=>{if(size){size.value=s;fire(size,'change');}if(pages&&p){pages.value=p;fire(pages,'change');}};
+ const SPECS={small:['small','1'],medium1:['medium','1'],medium2:['medium','2'],large:['large','1']};
+ if(SPECS[spec])pick(...SPECS[spec]);
+ else{const c=window.SnaBoardExtra.count(),two=size&&(size.value==='large'||(size.value==='medium'&&pages&&pages.value==='2'));if((!c.clothes||!c.guns)&&two)pick('medium','1');}
+ window.SnaBoardExtra.redraw();
+ }
+ async function snaTkRender(){
+ const sel=tk$('b_exportScale');
+ const pick=v=>{if(sel&&sel.value!==v&&[...sel.options].some(o=>o.value===v)){sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));}};
+ const good=r=>!!r&&String(r.url).length>1000;
+ const tryRender=async(scale,budget,q)=>{pick(scale);try{const r=await window.SnaBoardExtra.render('image/jpeg',q,budget);return good(r)?r:null;}catch(e){console.warn('대필판 그리기 실패',scale,budget,e);return null;}};
+ /* 사이트 「표준」 저장과 같은 크기부터 → 폰이 못 그리면(옛 iOS 캔버스 한도) 조금씩 줄여서 다시 */
+ let r=await tryRender('1',0,.92)||await tryRender('1',16000000,.9)||await tryRender('1',9000000,.9);
+ if(!r)throw Error('완성본을 그리지 못했어요. 사진 수를 줄여 다시 해 주세요.');
+ if(r.width*r.height<=4000000){const r2=await tryRender('2',16000000,.9);if(r2)r=r2;}
+ return {blob:window.SnaDataFile(r.url,'daepil.jpg'),width:r.width,height:r.height};
+ }
+ async function snaTkPipeline(clothes,guns,texts,spec,step){
+ if(!window.SnaBoard?.restore||!window.SnaBoardExtra?.render||!window.c_autoExtractAll||!window.g_autoExtractAll)throw Error('편집기가 아직 준비되지 않았어요. 새로고침 후 다시 해 주세요.');
+ const saved={confirm:window.uiConfirm,alert:window.uiAlert,strict:window.SnaStrictGrid,scale:tk$('b_exportScale')?.value,used:window.SnaReviews?.used};
+ snaTokenPass=true;window.SnaStrictGrid=true;
+ if(window.SnaReviews&&saved.used)window.SnaReviews.used=()=>{};
+ window.uiConfirm=async()=>true;window.uiAlert=async()=>true;
+ try{
+ await window.SnaBoard.restore({clothes:[],guns:[]});
+ const per={clothes:[],guns:[]};
+ if(clothes.length){step(`옷 사진 ${clothes.length}장에서 카드 찾는 중…`);per.clothes=await snaTkExtract('c',clothes);}
+ if(guns.length){step(`총 사진 ${guns.length}장에서 카드 찾는 중…`);per.guns=await snaTkExtract('g',guns);}
+ const c=window.SnaBoardExtra.count();
+ if(!c.clothes&&!c.guns)throw Error('올린 사진에서 옷·총 카드를 하나도 찾지 못했어요. 옷장·총 화면이 잘리지 않게 캡처해서 다시 올려 주세요.');
+ step('대필판에 배치하는 중…');
+ await snaTkWait(()=>window.SnaBoardExtra.count().ready,40000,'잘라낸 사진을 불러오지 못했어요. 다시 해 주세요.');
+ snaTkLayout(texts,spec);
+ try{await document.fonts?.load?.('48px Jua');await document.fonts?.ready;}catch(_){}
+ await snaTkSleep(300);
+ step('완성본을 그리는 중…');
+ const out=await snaTkRender();
+ const layout=(tk$('b_previewMeta')?.textContent||'').split('·').slice(0,3).map(x=>x.trim()).filter(Boolean).join(' · ');
+ return {...out,counts:{clothes:c.clothes,guns:c.guns},layout,missed:[...per.clothes,...per.guns].filter(n=>!n).length};
+ }finally{
+ window.uiConfirm=saved.confirm;window.uiAlert=saved.alert;if(window.SnaReviews&&saved.used)window.SnaReviews.used=saved.used;
+ if(saved.strict===undefined)delete window.SnaStrictGrid;else window.SnaStrictGrid=saved.strict;
+ const sel=tk$('b_exportScale');if(sel&&saved.scale!=null&&sel.value!==saved.scale){sel.value=saved.scale;sel.dispatchEvent(new Event('change',{bubbles:true}));}
+ snaTokenPass=false;refreshGradeUI();
+ }
+ }
+ async function snaTkPay(uid,cost,note){
+ const walletRef=doc(db,'tokenWallets',uid),ledgerRef=doc(collection(db,'tokenLedger'));
+ return runTransaction(db,async tx=>{
+ const wallet=await tx.get(walletRef),bal=wallet.exists()?Number(wallet.data().balance)||0:0;
+ if(!wallet.exists()||bal<cost)throw Object.assign(Error(`토큰이 부족해요. (필요 ${cost}개 · 보유 ${bal}개)`),{code:'tk/insufficient'});
+ const now=Date.now(),next=bal-cost;
+ tx.update(walletRef,{balance:next,updatedAt:now,lastUse:ledgerRef.id});
+ tx.set(ledgerRef,{uid,name:String(savedName||'').slice(0,40),delta:-cost,type:'use',balance:next,at:now,note:String(note||'').slice(0,80)});
+ return next;
+ });
+ }
+ async function snaTkRun(){
+ if(snaTkBusy)return;
+ const user=auth.currentUser;
+ if(!user||user.isAnonymous||authUser?.uid!==user.uid)return snaTkStatus('로그인이 필요해요.',true);
+ const clothes=snaTkFiles.clothes.slice(),guns=snaTkFiles.guns.slice();
+ if(!clothes.length&&!guns.length)return snaTkStatus('옷 사진이나 총 사진을 한 장 이상 골라 주세요.',true);
+ const free=snaTkIsFree(),cost=snaTkCfg.cost;
+ if(!free){
+ if(!snaTkCfgExists||!snaTkCfg.enabled)return snaTkStatus('지금은 원클릭 대필을 쉬고 있어요.',true);
+ if(!snaTkWalletReady)return snaTkStatus('토큰을 확인하는 중이에요. 잠시 후 다시 눌러 주세요.',true);
+ if(snaTkBalance<cost)return snaTkStatus(`토큰이 부족해요. (필요 ${cost}개 · 보유 ${snaTkBalance}개)\n위의 「충전」을 눌러 충전해 주세요.`,true);
+ }
+ const member=isAdminMode||currentMember?.status==='approved',count=window.SnaBoardExtra?.count?.()||{clothes:0,guns:0};
+ const hasWork=!!document.querySelector('#c_photoList .photo-button,#g_photoList .photo-button')||count.clothes+count.guns>0;
+ if(member&&hasWork&&!await window.uiConfirm?.('옷 추출 · 총 자르기 · 대필판에 있던 사진이 이번 사진으로 바뀌어요. (각 화면의 되돌리기로 되돌릴 수 있어요) 계속할까요?'))return;
+ const spec=tk$('sna-tk-spec')?.value||'auto';
+ const typedOwner=(tk$('sna-tk-owner')?.value||'').trim().slice(0,40),sub=(tk$('sna-tk-sub')?.value||'').trim().slice(0,240);
+ const texts=free?{owner:typedOwner,inquiry:null,sub}:{owner:(snaTkCfg.allowBuyerOwner&&typedOwner)||snaTkCfg.ownerText||null,inquiry:snaTkCfg.inquiryText||null,sub};
+ snaTkBusy=true;snaTkClearResult();
+ const run=tk$('sna-tk-run'),close=tk$('sna-tk-close');run.disabled=true;run.textContent='만드는 중…';if(close)close.disabled=true;
+ try{
+ const out=await snaTkPipeline(clothes,guns,texts,spec,t=>snaTkStatus(t));
+ let left=null;
+ if(!free){snaTkStatus('토큰 사용 중…');left=await snaTkPay(user.uid,cost,`옷 ${out.counts.clothes} · 총 ${out.counts.guns}${out.layout?' · '+out.layout:''}`);}
+ snaTkResult={blob:out.blob,url:URL.createObjectURL(out.blob)};
+ tk$('sna-tk-img').src=snaTkResult.url;tk$('sna-tk-result').hidden=false;
+ snaTkStatus(`완성! 옷 ${out.counts.clothes}개 · 총 ${out.counts.guns}개${out.layout?' · '+out.layout:''}${free?'':`\n토큰 ${cost}개 사용 · 남은 토큰 ${left}개`}${out.missed?`\n⚠ 카드를 못 찾은 사진이 ${out.missed}장 있어요. 화면이 잘리지 않게 다시 캡처해 보세요.`:''}`);
+ window.logActivity?.('원클릭 대필',{clothes:out.counts.clothes,guns:out.counts.guns,spec,paid:free?0:cost});
+ setTimeout(()=>tk$('sna-tk-result')?.scrollIntoView({behavior:'smooth',block:'start'}),80);
+ }catch(e){
+ console.error('원클릭 대필 실패',e);
+ snaTkStatus(snaTkErr(e)+(free?'':'\n토큰은 사용되지 않았어요.'),true);
+ }finally{
+ snaTkBusy=false;run.disabled=false;if(close)close.disabled=false;snaTkSync();
+ if(!snaTkCanBoard()){try{await window.SnaBoard?.restore({clothes:[],guns:[]});}catch(_){}}
+ }
+ }
+ async function snaTkSave(){
+ if(!snaTkResult?.blob)return;
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ const file=new File([snaTkResult.blob],`daepil_${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.jpg`,{type:'image/jpeg'});
+ try{await window.SnaShareFiles([file]);}catch(e){console.warn('저장 실패',e);snaTkStatus('저장 창을 열지 못했어요. 완성본 사진을 길게 눌러 저장해 주세요.',true);}
+ }
+ async function snaTkRequest(){
+ const user=auth.currentUser;
+ if(!user||user.isAnonymous)return snaTkChargeStatus('로그인이 필요해요.',true);
+ if(!snaTkCfgExists||!snaTkCfg.enabled)return snaTkChargeStatus('지금은 충전 신청을 받지 않아요.',true);
+ const tokens=Number(tk$('sna-tk-count').value),depositor=(tk$('sna-tk-depositor').value||'').trim();
+ if(!Number.isInteger(tokens)||tokens<1||tokens>100)return snaTkChargeStatus('토큰 수는 1~100개로 적어 주세요.',true);
+ if(!depositor)return snaTkChargeStatus('입금자명을 적어 주세요. 관리자가 통장에서 이 이름으로 확인해요.',true);
+ if(depositor.length>20)return snaTkChargeStatus('입금자명은 20자 이내로 적어 주세요.',true);
+ if(snaTkRequests.filter(r=>r.status==='pending').length>=3)return snaTkChargeStatus('확인을 기다리는 신청이 3건 있어요. 관리자가 확인할 때까지 기다려 주세요.',true);
+ const amount=tokens*snaTkCfg.price;
+ if(!await window.uiConfirm?.(`「${depositor}」 이름으로 ${snaTkWon(amount)}원을 입금하셨나요?\n관리자가 입금을 확인하면 토큰 ${tokens}개가 들어와요.`))return;
+ const btn=tk$('sna-tk-request');btn.disabled=true;
+ try{
+ await addDoc(collection(db,'chargeRequests'),{uid:user.uid,email:String(user.email||'').slice(0,120),name:String(savedName||'').slice(0,40),depositor,tokens,amount,status:'pending',createdAt:Date.now()});
+ snaTkChargeStatus('충전 신청 완료! 관리자가 입금을 확인하면 토큰이 바로 들어와요. 이 창을 닫아도 돼요.');
+ }catch(e){console.error('충전 신청 실패',e);snaTkChargeStatus('신청 실패: '+snaTkErr(e),true);}
+ finally{btn.disabled=false;}
+ }
+ tk$('sna-tk-close')?.addEventListener('click',snaTkClose);
+ tk$('sna-tk-charge-open')?.addEventListener('click',()=>snaTkView('charge'));
+ tk$('sna-tk-back')?.addEventListener('click',()=>snaTkView('make'));
+ tk$('sna-tk-clothes')?.addEventListener('change',e=>snaTkPick('clothes',e.target));
+ tk$('sna-tk-guns')?.addEventListener('change',e=>snaTkPick('guns',e.target));
+ tk$('sna-tk-run')?.addEventListener('click',snaTkRun);
+ tk$('sna-tk-save')?.addEventListener('click',snaTkSave);
+ tk$('sna-tk-count')?.addEventListener('input',snaTkUpdateAmount);
+ tk$('sna-tk-request')?.addEventListener('click',snaTkRequest);
+ tk$('sna-tk-open-waiting')?.addEventListener('click',()=>window.SnaTokenOpen('make'));
+ tk$('btn-oneclick')?.addEventListener('click',()=>window.SnaTokenOpen('make'));
+ tk$('sna-tk-cfg-save')?.addEventListener('click',snaTkSaveConfig);
+ tk$('sna-tk-grant-box')?.addEventListener('toggle',e=>{if(e.target.open)snaTkFillMembers();});
+ tk$('sna-tk-grant-user')?.addEventListener('focus',snaTkFillMembers);
+ tk$('sna-tk-grant-user')?.addEventListener('change',snaTkShowGrantBalance);
+ tk$('sna-tk-grant-go')?.addEventListener('click',snaTkGrant);
+ tk$('sna-tk-ledger-box')?.addEventListener('toggle',e=>{if(e.target.open)snaTkLedgerOn();else snaTkLedgerOff();});
+ snaTkRenderPicks();snaTkSync();
 </script>
 
 
@@ -4298,6 +4892,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  <button id="btn-gallery" onclick="switchTab('gallery')">🏛️ 전시관</button>
   <button id="sna-menu-more" class="sna-more-toggle" type="button" aria-expanded="false" aria-controls="btn-chat btn-reviews btn-guide btn-creator-about btn-logout btn-member-info btn-admin">☰ 더보기 · 계정/도움말 ▾</button>
  <button id="btn-chat" onclick="switchTab('chat')" type="button" class="sna-extra-control">💬 자유채팅</button>
+ <button id="btn-oneclick" type="button" class="sna-extra-control sna-tk-off">⚡ 원클릭 대필 · 토큰</button>
  <button id="btn-reviews" onclick="switchTab('reviews')" type="button" class="sna-extra-control">⭐ 이용 후기</button>
  <button id="btn-guide" type="button" data-open-guide title="옷·총·킬로그·합치기·대필판·전시관 전체 사용방법" aria-haspopup="dialog" class="sna-extra-control">📖 사용방법</button>
  <button id="btn-creator-about" type="button" data-open-creator title="제작자 스나 · 프로그램 정보" aria-haspopup="dialog" class="sna-extra-control">ℹ 제작자</button>
@@ -4647,6 +5242,47 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
   <div class="kl8-toolbar"><button type="button" id="b_killModalFile" class="kl8-btn">📁 킬로그 이미지 파일에서 불러오기</button><button type="button" id="b_killModalGo" class="kl8-btn">킬로그 커팅으로 이동</button></div>
  </div>
 </div>
+<div class="kl8-modal" id="sna-sm" role="dialog" aria-modal="true" aria-labelledby="sna-sm-title" hidden>
+ <div class="kl8-editorbox sna-sm-box">
+  <div class="kl8-toolbar kl8-between"><h2 id="sna-sm-title">🧩 세트 합치기</h2><button type="button" id="sna-sm-close" class="kl8-btn">닫기 ✕</button></div>
+  <p class="kl8-hint sna-sm-tip">합칠 옷을 <b>순서대로</b> 누르세요. <b>먼저 누른 옷</b>이 바탕(뒤), 다음 옷은 배경을 지워 앞에 겹쳐요.</p>
+  <div id="sna-sm-pick" class="sna-sm-pick" aria-label="합칠 옷 고르기"></div>
+  <div class="sna-sm-stage"><canvas id="sna-sm-canvas" hidden aria-label="합친 모습 미리보기. 옷을 끌어서 옮길 수 있어요"></canvas><div id="sna-sm-empty" class="sna-sm-empty">옷을 2장 이상 고르면<br>여기에 합친 모습이 보여요.</div></div>
+  <div id="sna-sm-ctl" class="sna-sm-ctl" hidden>
+   <div class="sna-sm-row"><label for="sna-sm-size">고른 옷 크기</label><input id="sna-sm-size" type="range" min="30" max="120" step="1" value="85"><output id="sna-sm-sizeV" for="sna-sm-size">85%</output></div>
+   <div class="kl8-toolbar"><button type="button" id="sna-sm-front" class="kl8-btn">⇅ 앞뒤 바꾸기</button><button type="button" id="sna-sm-erase" class="kl8-btn">🧽 지우개</button><button type="button" id="sna-sm-reset" class="kl8-btn">↺ 처음대로</button></div>
+   <div id="sna-sm-brush" class="sna-sm-row sna-sm-brush" hidden><button type="button" data-mode="erase" class="kl8-btn">지우기</button><button type="button" data-mode="restore" class="kl8-btn">되살리기</button><label for="sna-sm-bsize">붓</label><input id="sna-sm-bsize" type="range" min="3" max="30" step="1" value="10"><button type="button" id="sna-sm-undo" class="kl8-btn" disabled>↶</button></div>
+  </div>
+  <p id="sna-sm-status" class="kl8-status" role="status" aria-live="polite"></p>
+  <div class="kl8-toolbar sna-sm-foot"><button type="button" id="sna-sm-save" class="kl8-btn" disabled>↗ 사진만 저장</button><button type="button" id="sna-sm-apply" class="kl8-btn kl8-primary" disabled>✓ 합쳐서 대필판에 넣기</button></div>
+  <input id="sna-sm-file" type="file" accept="image/*" multiple hidden>
+ </div>
+</div>
+<div id="sna-sm-toast" role="status" aria-live="polite" hidden></div>
+<style id="sna-sm-style">
+.sna-sm-box{width:min(100%,520px)}
+.sna-sm-tip{font-size:13px;line-height:1.6;color:#c9d9f2;margin:4px 2px 10px}
+.sna-sm-pick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+.sna-sm-thumb{position:relative;flex:0 0 auto;width:74px;height:84px;border-radius:12px;border:2px solid #3d5477;background:#0e1828;padding:3px;cursor:pointer;touch-action:manipulation}
+.sna-sm-thumb img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
+.sna-sm-thumb.on{border-color:#91b4ff;box-shadow:0 0 0 2px #91b4ff55}
+.sna-sm-no{position:absolute;right:3px;top:3px;min-width:22px;padding:1px 5px;border-radius:9px;background:#91b4ff;color:#0b1930;font-size:12px;font-weight:900;line-height:18px}
+.sna-sm-add{color:#cfe0ff;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}
+.sna-sm-add small{font-size:11px;font-weight:700;margin-top:2px}
+.sna-sm-stage{display:flex;justify-content:center;align-items:center;min-height:150px;background:#0b1422;border:1px solid #33496b;border-radius:14px;padding:8px}
+#sna-sm-canvas{display:block;max-width:100%;border-radius:8px;touch-action:none;cursor:grab}
+#sna-sm-canvas[hidden]{display:none}
+.sna-sm-empty{color:#9fb3d4;font-size:13px;text-align:center;line-height:1.6;padding:20px}
+.sna-sm-row{display:flex;align-items:center;gap:9px;margin:10px 2px 2px;font-size:13px;font-weight:800;color:#dbe7fb}
+.sna-sm-row input[type=range]{flex:1;min-width:60px;accent-color:#91b4ff;touch-action:pan-y}
+.sna-sm-row output{min-width:44px;text-align:right;color:#a9c7ff}
+.sna-sm-row[hidden],.sna-sm-ctl[hidden],.sna-sm-empty[hidden]{display:none!important}
+.sna-sm-brush .kl8-btn{min-height:38px;padding:7px 11px}
+#sna-sm-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:10000020;background:#1f3a2c;border:1px solid #5fae84;color:#e9fff1;border-radius:12px;padding:11px 15px;font:700 13px system-ui;line-height:1.5;box-shadow:0 10px 24px #0008;max-width:min(92vw,380px);text-align:center;transition:opacity .3s}
+#sna-sm-toast[hidden]{display:none}
+.sna-sm-foot{justify-content:flex-end}
+.sna-sm-foot .kl8-primary{flex:1;min-width:190px}
+</style>
 
 
 <div id="merge-tab" class="tab-pane">
@@ -4904,7 +5540,8 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
     <div>③ 또는 <b>미리보기</b>에서 <b>사진 위치·크기 조절을 끈 뒤</b> 옷끼리/총기끼리 사진 두 장을 차례로 터치하세요.</div>
     <div style="font-size:12px;color:#afc9e3;margin-top:6px">옷과 총기는 각각 따로 순서를 변경합니다. ‘위·아래’ 버튼과 ‘몇 번 위치로 이동’도 사용할 수 있어요.</div>
    </div>
-   <h3 style="margin-top:16px;font-size:15px">👕 옷 목록 · 터치해서 순서 변경</h3>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px"><h3 style="margin:0;font-size:15px">👕 옷 목록 · 터치해서 순서 변경</h3><button type="button" id="b_setMergeOpen" class="board-btn" style="min-height:40px">🧩 세트 합치기</button></div>
+   <p class="board-counter" style="margin:6px 0 8px;line-height:1.6">상의·하의처럼 따로 나온 세트 옷을 <b>한 장으로 합쳐</b> 한 칸에 넣어요.</p>
    <div id="b_clothesItems" class="board-items"></div>
    <h3 style="margin-top:18px;font-size:15px">🔫 총기·차량 목록 · 터치해서 순서 변경</h3>
    <div id="b_gunItems" class="board-items"></div>
@@ -5331,6 +5968,15 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  let best=d0,bv=-1;for(let dd=d0-1;dd<=d0+1;dd++){const v=hist.get(dd)||0;if(v>bv){bv=v;best=dd;}}
  return best;
  }
+ function pairCandidates(pa,pb,fa,fb){
+ const first=pairSize(pa,pb,fa,fb);if(!first)return [];
+ const hist=new Map();
+ for(const i of pa)for(const j of pb){const dd=j-i;if(dd<12)continue;hist.set(dd,(hist.get(dd)||0)+Math.min(fa[i],fb[j]));}
+ const sm=[...hist.keys()].map(dd=>[dd,(hist.get(dd-1)||0)+(hist.get(dd)||0)+(hist.get(dd+1)||0)]).sort((a,b)=>b[1]-a[1]);
+ const out=[first];
+ for(const [dd] of sm){if(out.length>=8)break;if(out.every(v=>Math.abs(v-dd)>3))out.push(dd);}
+ return out;
+ }
  function lattice(starts,size){
  starts=starts.slice().sort((a,b)=>a-b);
  if(starts.length<2)return null;
@@ -5355,7 +6001,22 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  return out;
  }
  const pl=peaks(lf),pr=peaks(rf);
- const wp=pairSize(pl,pr,lf,rf);
+ const widths=pairCandidates(pl,pr,lf,rf);
+ if(!widths.length)return null;
+ /* 카드가 4장 이상 제대로 잡히면 예전과 똑같이 그 결과를 씀 */
+ const exactDry=attempt(widths[0],'first',true);
+ if(exactDry&&exactDry.length>=4&&exactDry[0].width>=48&&exactDry[0].height>=48)return attempt(widths[0],'first',false);
+ /* v13.5.3 카드가 1~3장뿐이면 옆 메뉴 글씨·정렬 상자·선택된 메뉴 칸 같은 잡음이 더 세게 잡힐 수 있어서,
+    가로·세로 후보를 모두 시험해 카드가 가장 넓게 맞는 조합을 고름 */
+ let best=null,bestArea=0;
+ for(const wp of widths){
+ for(const {hp,out} of (attempt(wp,'all',true)||[])){
+ const c=out[0];if(c.width<24||c.height<24)continue;
+ const area=out.length*c.width*c.height;if(area>bestArea){bestArea=area;best={wp,hp};}
+ }
+ }
+ return best?attempt(best.wp,best.hp,false):null;
+ function attempt(wp,mode,dry){
  if(!wp||wp>W*.6)return null;
  const colStarts=pl.filter(i=>pr.some(j=>Math.abs(j-i-wp)<=Math.max(3,Math.round(wp*.02))));
  if(!colStarts.length)return null;
@@ -5367,8 +6028,12 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  tf[y]=t;bf[y]=b;
  }
  const pt=peaks(tf),pb=peaks(bf);
- const hp=pairSize(pt,pb,tf,bf);
- if(!hp||hp>H*.9||hp<wp*.6||hp>wp*2)return null;
+ const heights=typeof mode==='number'?[mode]:pairCandidates(pt,pb,tf,bf);
+ if(!heights.length)return null;
+ if(mode==='all'){const list=[];for(const hp of heights){const found=build(hp);if(found)list.push({hp,out:found});}return list;}
+ return build(heights[0]);
+ function build(hp){
+ if(!hp||hp>H*.9||hp<wp*.25||hp>wp*3)return null;
  const rowStarts=pt.filter(i=>pb.some(j=>Math.abs(j-i-hp)<=Math.max(3,Math.round(hp*.02))));
  if(!rowStarts.length)return null;
  const rc=expand(lattice(rowStarts,hp),rowStarts,hp,H,q=>tf[q]+bf[Math.min(H-1,q+hp)]);
@@ -5392,6 +6057,17 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  if(!m||to/m<.6||bo/m<.6)continue;
  cells.push({ci,ri,x,y});
  }
+ }
+ if(dry){
+ /* 다른 후보를 시험할 때는 카드 안에 배경(밝은 회색)만 있는 가로·세로 줄이 있으면 카드가 아님
+    (예: 위의 정렬 상자 + 빈 틈 + 카드를 한 칸으로 잘못 묶는 경우) */
+ const gap=c=>{
+ const x0=c.x+G+Math.floor(wp*.1),x1=c.x+Math.floor(wp*.9),y0=c.y+G+Math.floor(hp*.1),y1=c.y+Math.floor(hp*.9);
+ for(let yy=y0;yy<y1;yy+=2){let n=0,b=0;for(let xx=x0;xx<x1;xx+=3){n++;b+=BG[at(xx,yy)];}if(n&&b/n>=.9)return true;}
+ for(let xx=x0;xx<x1;xx+=2){let n=0,b=0;for(let yy=y0;yy<y1;yy+=3){n++;b+=BG[at(xx,yy)];}if(n&&b/n>=.9)return true;}
+ return false;
+ };
+ for(let k=cells.length-1;k>=0;k--)if(gap(cells[k]))cells.splice(k,1);
  }
  if(!cells.length)return null;
  function crossing(prof){
@@ -5422,9 +6098,11 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const wsub=med([...colEdge.values()].map(([l,r])=>r-l)),hsub=med([...rowEdge.values()].map(([t,b])=>b-t));
  let cw=Math.max(8,Math.round(wsub)-1),ch=Math.max(8,Math.round(hsub)-1);
  const memo=window.__snaCardGridMemo||(window.__snaCardGridMemo=new Map());
- const key=W+'x'+H;let mem=memo.get(key);
- if(mem&&Math.abs(mem.cw-cw)<=2&&Math.abs(mem.ch-ch)<=2){cw=mem.cw;ch=mem.ch;}
- else{mem={cw,ch,cols:[],rows:[]};memo.set(key,mem);}
+ const key=W+'x'+H,group=memo.get(key)||[];memo.set(key,group);
+ let mem=group.find(e=>Math.abs(e.cw-cw)<=2&&Math.abs(e.ch-ch)<=2);
+ if(mem){cw=mem.cw;ch=mem.ch;}
+ else{mem={cw,ch,cols:[],rows:[]};if(!dry)group.push(mem);}
+ if(dry)mem={cw:mem.cw,ch:mem.ch,cols:mem.cols.slice(),rows:mem.rows.slice()};
  const snap=(list,center,size)=>{
  for(const e of list)if(Math.abs(e.c-center)<=1.2)return e.v;
  const v=Math.round(center-size/2+.5);list.push({c:center,v});return v;
@@ -5440,6 +6118,8 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  out.push({x,y,width:cw,height:ch,partial:false,gridColumn:usedC.indexOf(c.ci),gridRow:usedR.indexOf(c.ri),source:'grid2'});
  }
  return out.length?out:null;
+ }
+ }
  };
  window.SnaDetectItemGrid=function(image,imageCanvas){
  const iw=imageCanvas.width,ih=imageCanvas.height;
@@ -5793,7 +6473,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  .addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",event=>{
  cHist();
- const files=[...event.target.files];
+ const files=[...(event.snaFiles||event.target.files)];
  if(!files.length)return;
  photos=[];
  cDeleteMarks.clear();
@@ -6211,6 +6891,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  function detectRegularItemGrid(){return window.SnaDetectItemGrid(image,imageCanvas);}
  function detectCards(){
  try{const grid2=window.SnaDetectCardGrid(originalImageData);if(grid2&&grid2.length){cards=grid2;return;}}catch(err){console.warn('옷 카드 격자 인식 실패, 이전 방식으로 찾습니다.',err);}
+ if(window.SnaStrictGrid){cards=[];return;}
  const regularGrid=detectRegularItemGrid();
  if(regularGrid){cards=regularGrid;return;}
  legacyDetectCards();
@@ -6553,7 +7234,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  .addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",event=>{
  gHist();
- const files=[...event.target.files];
+ const files=[...(event.snaFiles||event.target.files)];
  if(!files.length)return;
  photos=[];
  gDeleteMarks.clear();
@@ -6760,6 +7441,8 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  return found.sort((a,b)=>Math.abs(a.y-b.y)<Math.min(a.height,b.height)*.4?a.x-b.x:a.y-b.y);
  }
  function detectCards(){
+ try{const grid2=window.SnaDetectCardGrid(originalImageData);if(grid2&&grid2.length){cards=grid2;return;}}catch(err){console.warn('총 카드 격자 인식 실패, 이전 방식으로 찾습니다.',err);}
+ if(window.SnaStrictGrid){cards=[];return;}
  const itemGrid=window.SnaDetectItemGrid(image,imageCanvas);
  if(itemGrid&&itemGrid.length){cards=itemGrid;return;}
  cards=[];
@@ -7756,6 +8439,28 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const def=colorDefs.find(d=>d.key===key)||{a:"#FFFFFF",b:"#FFFFFF"};
  return {a:normalizeHex($("b_"+key+"A").value,def.a),b:normalizeHex($("b_"+key+"B").value,def.b)};
  }
+ /* v13.5.2 사진 위 글씨(옷 이름·총 레벨) 그림자 색: 같은 회색도 어두운 카드 배경에선 연해 보여서,
+    문의 문구가 흰 배경에서 보이는 만큼 똑같이 진해 보이도록 배경 밝기에 맞춰 자동으로 진하게 해요. */
+ const snaShadowProbe=document.createElement('canvas');snaShadowProbe.width=8;snaShadowProbe.height=6;
+ const snaLin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+ function snaAvgY(d){let r=0,gg=0,b=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;r+=snaLin(d[i]);gg+=snaLin(d[i+1]);b+=snaLin(d[i+2]);n++;}return n?.2126*r/n+.7152*gg/n+.0722*b/n:null;}
+ function snaProbeY(src,sx,sy,sw,sh){try{if(!(sw>0&&sh>0))return null;const c=snaShadowProbe.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,8,6);c.drawImage(src,sx,sy,sw,sh,0,0,8,6);return snaAvgY(c.getImageData(0,0,8,6).data);}catch(_){return null;}}
+ function snaItemShadowBgY(item){
+ const img=item?.img;if(!item?.loaded||!img?.naturalWidth||!img?.naturalHeight)return null;
+ if(item._shadowBg&&item._shadowBg.src===img.src)return item._shadowBg.y;
+ const y=snaProbeY(img,0,img.naturalHeight*.5,img.naturalWidth*.6,img.naturalHeight*.5);
+ item._shadowBg={src:img.src,y};return y;
+ }
+ function snaAdaptShadowColor(hex,refBgY,bgY){
+ if(refBgY==null||bgY==null||!/^#[0-9a-fA-F]{6}$/.test(hex))return hex;
+ const L=y=>y>.008856?116*Math.cbrt(y)-16:903.3*y,Yof=l=>l>8?Math.pow((l+16)/116,3):l/903.3;
+ const rgb=[1,3,5].map(i=>snaLin(parseInt(hex.substr(i,2),16))),ys=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+ const ls=L(ys),lr=L(refBgY);
+ if(lr<5||ls>=lr)return hex; /* 밝은 그림자(빛 번짐)는 그대로 */
+ const target=Math.max(0,Math.min(ls,L(bgY)*ls/lr));
+ const yt=Yof(target),out=ys>1e-4?rgb.map(v=>Math.min(1,v*yt/ys)):[yt,yt,yt];
+ return '#'+out.map(v=>{const t=v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;return Math.round(Math.max(0,Math.min(1,t))*255).toString(16).padStart(2,'0');}).join('');
+ }
  function buildLayout(target,preview){
  const clothes=state.clothes,guns=state.guns;
  const killOpt=killSettings();
@@ -8014,6 +8719,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  items:row.items.map(entry=>({...entry,height:row.height*factor}))
  }));
  }
+ let textStyleRef=null;
  function text(value,x,y,size,key,align="left",maxW=Infinity,options={}){
  if(value===null||value===undefined||String(value)==="")return;
  g.save();
@@ -8050,12 +8756,21 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  let captionGeometry=null;
  const shown=lines.slice(0,options.maxLines||2);
  const lineH=fs*1.10;
- const outline=Math.max(0,(Number($("b_outline").value)||0)*.43);
- // Scale shadow geometry with the fitted font, before caption transforms.
- const shadowScale=fs/64;
+ /* v13.5.1 모든 글씨(대필 이름·문의·보조 문구·옷 이름·총 레벨)의 테두리와 그림자를
+    문의 문구와 같은 두께·같은 거리로 그려요. (전에는 글씨 크기마다 그림자 거리가 달라졌어요) */
+ const ownScale=isCaption?(Math.sqrt(Math.abs(directValue('b_'+key+'FreeWidth',100)*directValue('b_'+key+'FreeHeight',100)))/100||1):1;
+ const outlineBase=Math.max(0,(Number($("b_outline").value)||0)*.43);
+ const styleRef=textStyleRef&&textStyleRef.key!==key?textStyleRef:null;
+ const fsShown=fs*ownScale;
+ let shadowUnit=styleRef?styleRef.fs/64*styleRef.k:fsShown/64;
+ let outlineShown=styleRef?outlineBase*styleRef.k:outlineBase*ownScale;
+ if(styleRef){shadowUnit=Math.min(shadowUnit,fsShown*.06);outlineShown=Math.min(outlineShown,Math.max(outlineBase,fsShown*.14));}
+ const outline=outlineShown/ownScale;
+ const shadowScale=shadowUnit/ownScale;
  const shadowX=Number($("b_shadowX")?.value??2)*shadowScale;
  const shadowY=Number($("b_shadowY")?.value??2)*shadowScale;
- const shadowColor=/^#[0-9a-fA-F]{6}$/.test($("b_shadowColor")?.value||"")?$("b_shadowColor").value:"#777777";
+ const shadowPicked=/^#[0-9a-fA-F]{6}$/.test($("b_shadowColor")?.value||"")?$("b_shadowColor").value:"#777777";
+ const shadowColor=options.shadowBgY!=null&&textStyleRef?.bgY!=null?snaAdaptShadowColor(shadowPicked,textStyleRef.bgY,options.shadowBgY):shadowPicked;
  const shadowStrength=Math.max(.1,Math.min(1,(Number($("b_shadowStrength")?.value)||85)/100));
  const shadowStroke=(0.35+shadowStrength*2.0)*shadowScale;
  g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;
@@ -8210,7 +8925,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  }
  const ratio=preview?1:Math.max(1,Math.min(4,Number($('b_exportScale')?.value)||1));
  const idealScale=preview?Math.max(1,Math.min(2,window.devicePixelRatio||1.25)):3*ratio;
- const pixelBudget=preview?10000000:ratio===1?22000000:ratio===2?42000000:64000000;
+ const pixelBudget=preview?10000000:state.renderBudget>0?state.renderBudget:ratio===1?22000000:ratio===2?42000000:64000000;
  const scale=Math.max(.25,Math.min(idealScale,14000/Math.max(width,height),Math.sqrt(pixelBudget/(width*height))));
  target.width=Math.round(width*scale);target.height=Math.round(height*scale);
  g=target.getContext("2d");g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,width,height);
@@ -8379,7 +9094,6 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const ownerAnchorY=ownerY+(70-ownerFontSize)*.5;
  const ownerX=Math.max(-350,Math.min(350,Number($("b_ownerX").value)||0));
  const ownerMoveY=Math.max(-350,Math.min(350,Number($("b_ownerY").value)||0));
- text(readText("b_ownerText"),ownerRight+ownerX,ownerAnchorY+ownerMoveY,ownerFontSize,"owner","right",Infinity,{maxLines:1,fit:true});
  const laneGap=Math.max(13,bannerH*.08);
  const bannerInset=4;
  const captionTop=headerH+bannerInset;
@@ -8411,6 +9125,12 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  }
  const inquiryFit=fitCaption(inquiryText,$("b_inquiryWidth").value,upperTop,upperH);
  const subFit=fitCaption(subText,$("b_subWidth").value,lowerTop,lowerH,2000);
+ textStyleRef=(()=>{const pick=inquiryFit?['inquiry',inquiryFit]:subFit?['sub',subFit]:null;if(!pick)return null;
+ const k=Math.sqrt(Math.abs(directValue('b_'+pick[0]+'FreeWidth',100)*directValue('b_'+pick[0]+'FreeHeight',100)))/100||1;
+ const lane=pick[0]==='inquiry'?[upperTop,upperH]:[lowerTop,lowerH];
+ const bgY=snaProbeY(target,(textAreaCenter-textAreaWidth/2)*scale,lane[0]*scale,textAreaWidth*scale,lane[1]*scale);
+ return {key:pick[0],fs:pick[1].size,k,bgY};})();
+ text(readText("b_ownerText"),ownerRight+ownerX,ownerAnchorY+ownerMoveY,ownerFontSize,"owner","right",Infinity,{maxLines:1,fit:true});
  function offset(id){const n=Number($(id).value);return Number.isFinite(n)?Math.max(-10000,Math.min(10000,n)):0;}
  const inquiryX=offset("b_inquiryX"),inquiryY=offset("b_inquiryY");
  const subX=offset("b_subX"),subY=offset("b_subY");
@@ -8507,13 +9227,13 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const f=transform,cx=x+w/2;
  const tx=v=>cx+(v-cx)*f.sx+f.dx,ty=v=>top+(v-top)*f.sy+f.dy;
  const bounds={x:tx(x0),y:ty(y0),w:tileW*f.sx,h:tileH*f.sy};
- for(const spec of [{value:itemName,x:labelX,y:nameY,size:nameSize,key:'name',maxW:tileW*.9},{value:level,x:levelX,y:levelY,size:levelSize,key:'level',maxW:tileW*.78}])if(spec.value)labelJobs.push({...spec,x:tx(spec.x),y:ty(spec.y),size:spec.size*Math.min(f.sx,f.sy),maxW:spec.maxW*f.sx,bounds});
+ for(const spec of [{value:itemName,x:labelX,y:nameY,size:nameSize,key:'name',maxW:tileW*.9},{value:level,x:levelX,y:levelY,size:levelSize,key:'level',maxW:tileW*.78}])if(spec.value)labelJobs.push({...spec,x:tx(spec.x),y:ty(spec.y),size:spec.size*Math.min(f.sx,f.sy),maxW:spec.maxW*f.sx,bounds,shadowBgY:snaItemShadowBgY(item)});
  colX+=entry.width;
  });
  rowY+=row.height;
  });
  if(adjusted)g.restore();
- for(const job of labelJobs){g.save();g.beginPath();g.rect(job.bounds.x,job.bounds.y,job.bounds.w,job.bounds.h);g.clip();text(job.value,job.x,job.y,job.size,job.key,'left',job.maxW,{maxLines:1,fit:true,tileTop:job.bounds.y,tileBottom:job.bounds.y+job.bounds.h});g.restore();}
+ for(const job of labelJobs){g.save();g.beginPath();g.rect(job.bounds.x,job.bounds.y,job.bounds.w,job.bounds.h);g.clip();text(job.value,job.x,job.y,job.size,job.key,'left',job.maxW,{maxLines:1,fit:true,tileTop:job.bounds.y,tileBottom:job.bounds.y+job.bounds.h,shadowBgY:job.shadowBgY});g.restore();}
  }
  const renderClothes=()=>isLarge?
  drawItems(clothes,margin,largeLeftInnerW,clothesCols,"name",{top:photoTop,bottom:bodyBottom,layout:clothesPacking,fine:"b_clothesFine"}):
@@ -8538,7 +9258,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const boardSX=Math.max(.2,1+edges.left+edges.right),boardSY=Math.max(.2,1+edges.top+edges.bottom);
  if(boardSX!==1||boardSY!==1){
  const copy=document.createElement('canvas');copy.width=target.width;copy.height=target.height;copy.getContext('2d').drawImage(target,0,0);
- const budget=preview?10000000:22000000;
+ const budget=preview?10000000:state.renderBudget>0?state.renderBudget:22000000;
  const outW=target.width*boardSX,outH=target.height*boardSY,limit=Math.min(1,14000/Math.max(outW,outH),Math.sqrt(budget/(outW*outH)));
  target.width=Math.max(1,Math.round(outW*limit));target.height=Math.max(1,Math.round(outH*limit));target.getContext('2d').drawImage(copy,0,0,target.width,target.height);copy.width=copy.height=1;
  }
@@ -9319,6 +10039,15 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  count:()=>({clothes:state.clothes.length,guns:state.guns.length,ready:[...state.clothes,...state.guns].every(x=>x.loaded&&x.img?.naturalWidth)}),
  redraw:()=>scheduleDraw(),
  tiles:()=>(state.previewLayout?.previewTileRects||[]).map(r=>({type:r.type,index:r.index,x:r.x,y:r.y,w:r.w,h:r.h})),
+ render:async(mime='image/jpeg',quality=.92,maxPixels=0)=>{
+ if(!state.clothes.length&&!state.guns.length)throw Error('먼저 사진을 추가해 주세요.');
+ if(![...state.clothes,...state.guns].every(x=>x.loaded&&x.img?.naturalWidth))throw Error('사진 불러오기가 완료되지 않았습니다.');
+ const output=document.createElement('canvas');
+ state.renderBudget=Math.max(0,Number(maxPixels)||0);
+ try{buildLayout(output,false);}finally{state.renderBudget=0;}
+ const width=output.width,height=output.height,url=output.toDataURL(mime,mime==='image/png'?undefined:quality);output.width=output.height=1;
+ return {url,width,height};
+ },
  export:async(mime)=>{
  if(!window.canUseFeature?.('board'))throw Error('대필판 이용 권한이 없습니다.');
  if(!state.clothes.length&&!state.guns.length)throw Error('먼저 사진을 추가해 주세요.');
@@ -9353,6 +10082,24 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  }
  updateLoadStatus();updateKillInfo();scheduleDraw();},
  listGuns:()=>state.guns.map((x,n)=>({id:x.id,index:n,url:x.url,name:x.name,level:x.level,killUrl:x.kill?.url||null,killSource:x.kill?.source||null})),
+ /* v13.5.5 세트 합치기 */
+ listClothes:()=>state.clothes.filter(x=>!x.removed).map((x,n)=>({id:x.id,index:n,url:x.url,name:x.name,level:x.level})),
+ addClothesFiles:files=>{const before=new Set(state.clothes.map(x=>x.id));addFiles(files,'clothes');return state.clothes.filter(x=>!before.has(x.id)).map(x=>x.id);},
+ mergeClothes:async(ids,blob)=>{
+ if(!window.canUseFeature?.('board'))throw Error('대필판 이용 권한이 필요합니다.');
+ const parts=(ids||[]).map(id=>state.clothes.find(x=>x.id===id)).filter(Boolean);
+ if(parts.length<2)throw Error('합칠 옷을 목록에서 찾지 못했어요. 창을 닫고 다시 시도해 주세요.');
+ if(!(blob instanceof Blob)||!blob.size)throw Error('합친 사진을 만들지 못했어요.');
+ historyPush();
+ const base=parts[0],file=new File([blob],'set_'+Date.now()+'.jpg',{type:blob.type||'image/jpeg'});
+ const item=makeItem(file,'clothes');item.name=base.name||parts.find(x=>x.name)?.name||'';item.level=base.level||parts.find(x=>x.level)?.level||'';
+ state.clothes.splice(state.clothes.indexOf(base),1,item);
+ for(const x of parts){if(x!==base){const i=state.clothes.indexOf(x);if(i>=0)state.clothes.splice(i,1);}x.removed=true;if(x.url)URL.revokeObjectURL(x.url);}
+ if(state.tapReorder)state.tapReorder.clothes=null;
+ renderItems('clothes');updateLoadStatus();scheduleDraw();window.SnaDraft?.queue('board');
+ if(window.logActivity)window.logActivity('대필판: 세트 합치기',{count:parts.length,total:state.clothes.length});
+ return state.clothes.indexOf(item);
+ },
  setGunKill:async(id,blob,meta={})=>{
  if(!window.canUseFeature?.('board'))throw Error('대필판 이용 권한이 필요합니다.');
  const item=state.guns.find(x=>x.id===id)||state.guns[Number(id)];if(!item)throw Error('해당 총기칸을 찾을 수 없습니다.');
@@ -9364,6 +10111,451 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  buildColorSettings();renderItems("clothes");renderItems("guns");updateLoadStatus();scheduleDraw();
  if(document.fonts&&document.fonts.load)document.fonts.load('24px "Jua"').then(()=>scheduleDraw()).catch(()=>{});
  })();
+</script>
+
+<script id="sna-set-engine" type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
+/* SnaSetEngine — 세트 옷 카드 합치기 엔진 (v13.5.5)
+   카드 배경(세로 그라데이션)을 사진 테두리에서 내용으로 추정해 옷만 오려내고,
+   개수 숫자(흰 글씨)·잡티는 빼고, 한 장의 깨끗한 배경 위에 겹쳐 그립니다.
+   사진 크기·위치로 판단하지 않고 색·연결성으로만 판단합니다. */
+(function(root){
+'use strict';
+const NB=7;
+function basis(f,X,Y){f[0]=1;f[1]=Y;f[2]=Y*Y;f[3]=Y*Y*Y;f[4]=X;f[5]=X*X;f[6]=X*Y;}
+function solve(A,b,n){
+ for(let c=0;c<n;c++){
+  let piv=c,best=Math.abs(A[c*n+c]);
+  for(let r=c+1;r<n;r++){const v=Math.abs(A[r*n+c]);if(v>best){best=v;piv=r;}}
+  if(best<1e-12)return null;
+  if(piv!==c){for(let k=0;k<n;k++){const t=A[c*n+k];A[c*n+k]=A[piv*n+k];A[piv*n+k]=t;}const t=b[c];b[c]=b[piv];b[piv]=t;}
+  for(let r=0;r<n;r++){if(r===c)continue;const m=A[r*n+c]/A[c*n+c];if(!m)continue;for(let k=c;k<n;k++)A[r*n+k]-=m*A[c*n+k];b[r]-=m*b[c];}
+ }
+ const out=new Float64Array(n);for(let i=0;i<n;i++)out[i]=b[i]/A[i*n+i];return out;
+}
+function fit(d,w,h,use,stride){
+ const ATA=new Float64Array(NB*NB),ATb=[new Float64Array(NB),new Float64Array(NB),new Float64Array(NB)],f=new Float64Array(NB);let cnt=0;
+ const sx=1/Math.max(1,w-1),sy=1/Math.max(1,h-1);
+ for(let y=0;y<h;y+=stride){const Y=y*sy-.5;for(let x=0;x<w;x+=stride){const p=y*w+x;if(!use[p])continue;basis(f,x*sx-.5,Y);
+  for(let i=0;i<NB;i++){const fi=f[i];for(let j=i;j<NB;j++)ATA[i*NB+j]+=fi*f[j];ATb[0][i]+=fi*d[p*4];ATb[1][i]+=fi*d[p*4+1];ATb[2][i]+=fi*d[p*4+2];}cnt++;}}
+ if(cnt<24)return null;
+ for(let i=0;i<NB;i++)for(let j=0;j<i;j++)ATA[i*NB+j]=ATA[j*NB+i];
+ for(let i=0;i<NB;i++)ATA[i*NB+i]+=1e-6*cnt;
+ const coef=[0,1,2].map(c=>solve(ATA.slice(),ATb[c].slice(),NB));
+ return coef.every(Boolean)?coef:null;
+}
+function evalBg(coef,w,h){
+ const out=new Float32Array(w*h*3),f=new Float64Array(NB),sx=1/Math.max(1,w-1),sy=1/Math.max(1,h-1);
+ for(let y=0;y<h;y++){const Y=y*sy-.5;for(let x=0;x<w;x++){basis(f,x*sx-.5,Y);const p=(y*w+x)*3;
+  for(let c=0;c<3;c++){const k=coef[c];let v=0;for(let i=0;i<NB;i++)v+=k[i]*f[i];out[p+c]=v;}}}
+ return out;
+}
+function median(arr){if(!arr.length)return 0;const a=Float32Array.from(arr).sort();return a[a.length>>1];}
+
+/* 사진 한 장 분석: 배경 모델, 옷 알파, 오려낸 캔버스, 숫자(라벨) 위치 */
+function analyze(src){
+ const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height;
+ if(!(w>8&&h>8))throw Error('사진 크기를 읽지 못했어요.');
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0,w,h);
+ const id=cx.getImageData(0,0,w,h),d=id.data,N=w*h;
+ const lum=new Float32Array(N),sat=new Float32Array(N);
+ for(let p=0;p<N;p++){const r=d[p*4],g=d[p*4+1],b=d[p*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);lum[p]=mn;sat[p]=mx-mn;}
+ /* 1) 테두리 띠에서 배경 추정 (흰 글씨는 제외) */
+ const ring=Math.max(2,Math.round(Math.min(w,h)*.04));
+ const use=new Uint8Array(N);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(x<ring||y<ring||x>=w-ring||y>=h-ring){const p=y*w+x;if(!(lum[p]>175&&sat[p]<45))use[p]=1;}}
+ const stride=Math.max(1,Math.floor(Math.min(w,h)/160));
+ let coef=fit(d,w,h,use,stride);
+ if(!coef)throw Error('배경을 찾지 못했어요.');
+ let bg=evalBg(coef,w,h);
+ const D=new Float32Array(N);
+ const dist=()=>{for(let p=0;p<N;p++){const a=d[p*4]-bg[p*3],b=d[p*4+1]-bg[p*3+1],c=d[p*4+2]-bg[p*3+2];D[p]=Math.sqrt(a*a+b*b+c*c);}};
+ dist();
+ /* 2) 테두리 잡음 크기로 임계값을 정하고, 배경으로 보이는 모든 픽셀로 다시 맞춤 */
+ let T=24,md=3;
+ for(let it=0;it<3;it++){
+  const res=[];for(let p=0;p<N;p+=stride)if(use[p])res.push(D[p]);
+  md=median(res.filter(v=>v<40));
+  T=Math.max(15,Math.min(42,md*3.2+11));
+  use.fill(0);for(let p=0;p<N;p++)if(D[p]<T*.8&&!(lum[p]>175&&sat[p]<45))use[p]=1;
+  const c2=fit(d,w,h,use,stride);if(!c2)break;coef=c2;bg=evalBg(coef,w,h);dist();
+ }
+ /* 2-1) 카드 테두리 줄(맨 아래 등급 색 띠·가장자리 선): 가장자리 근처에서 한 줄 대부분이 배경과 다르면 테두리 */
+ const FRAME=new Uint8Array(N);
+ {const by=Math.max(2,Math.round(h*.06)),bx=Math.max(2,Math.round(w*.06));
+  for(const y of [...Array(by).keys(),...Array.from({length:by},(_,i)=>h-1-i)]){let n=0;for(let x=0;x<w;x++)if(D[y*w+x]>=T)n++;if(n>=w*.72)for(let x=0;x<w;x++)FRAME[y*w+x]=1;}
+  for(const x of [...Array(bx).keys(),...Array.from({length:bx},(_,i)=>w-1-i)]){let n=0;for(let y=0;y<h;y++)if(D[y*w+x]>=T)n++;if(n>=h*.72)for(let y=0;y<h;y++)FRAME[y*w+x]=1;}}
+ /* 3) 테두리에서 이어지는 배경 채우기 */
+ const BG=new Uint8Array(N),st=new Int32Array(N);let sp=0;
+ for(let p=0;p<N;p++)if(FRAME[p]){BG[p]=1;st[sp++]=p;}
+ /* 확실한 배경(배경색과 아주 가까움)만 테두리부터 채우고, 그다음 옷 가장자리 몇 픽셀만 느슨하게 넓힘
+    → 배경과 비슷한 어두운 옷 안쪽으로 배경이 새어 들어가지 않게 */
+ const Ts=Math.max(5.5,Math.min(T*.6,md*2+3.5));
+ /* 매끈함(배경은 결이 없음): 옷 경계·주름이 있는 곳으로는 배경이 넘어가지 않게 */
+ const G=new Float32Array(N);
+ const cv3=(p,c)=>FRAME[p]?bg[p*3+c]:d[p*4+c]; /* 테두리 줄은 배경색으로 보고 계산 */
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x,l=x>0?p-1:p,r=x<w-1?p+1:p,u=y>0?p-w:p,dn=y<h-1?p+w:p;let g=0;
+  for(let c=0;c<3;c++){const v=Math.abs(cv3(r,c)-cv3(l,c))+Math.abs(cv3(dn,c)-cv3(u,c));if(v>g)g=v;}G[p]=g;}
+ /* 배경이 매끈한 그라데이션이 아니면(빛줄기 무늬 등) 결 검사·두께 검사를 끄고 예전처럼 색 차이로만 */
+ const rough=md>6;
+ let gT=Infinity;if(!rough){const gs=[];for(let p=0;p<N;p+=stride){const x=p%w,y=(p-x)/w;if(x<ring||y<ring||x>=w-ring||y>=h-ring)if(D[p]<Ts&&!FRAME[p])gs.push(G[p]);}
+  gT=Math.max(10,Math.min(40,median(gs)*3+8));}
+ const push=p=>{if(!BG[p]&&D[p]<Ts&&G[p]<gT){BG[p]=1;st[sp++]=p;}};
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x);}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+ while(sp){const p=st[--sp],x=p%w;if(x>0)push(p-1);if(x<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w);}
+ /* 옷 속으로 가늘게 파고든 배경 줄기는 되돌림(열림 연산: 한 번 깎고 한 번 불림) */
+ {const er=new Uint8Array(N);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!BG[p])continue;let ok=1;
+   for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;if(!BG[yy*w+xx]){ok=0;break;}}er[p]=ok;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!BG[p]||FRAME[p])continue;let ok=0;
+   for(let dy=-1;dy<=1&&!ok;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;if(er[yy*w+xx]){ok=1;break;}}if(!ok)BG[p]=0;}
+  /* 열림 뒤 테두리와 끊긴 배경 조각(옷 속 점들)은 옷으로 */
+  const reach=new Uint8Array(N);sp=0;
+  const seed=p=>{if(BG[p]&&!reach[p]){reach[p]=1;st[sp++]=p;}};
+  for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x);}for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1);}
+  while(sp){const p=st[--sp],x=p%w;if(x>0)seed(p-1);if(x<w-1)seed(p+1);if(p>=w)seed(p-w);if(p<N-w)seed(p+w);}
+  for(let p=0;p<N;p++)if(BG[p]&&!reach[p]&&!FRAME[p])BG[p]=0;}
+ /* 느슨한 기준(배경색과 조금 다름)으로 더 넓히되, 옷 둘레의 얇은 띠(그림자·압축 얼룩)는 모두 배경으로,
+    옷 속으로 두껍게 파고드는 덩어리는 바깥 몇 픽셀만 배경으로 */
+ {const R=new Uint8Array(N),lay=new Uint16Array(N);let cur=[];for(let p=0;p<N;p++)if(BG[p])cur.push(p);
+  for(let k=1;cur.length;k++){const nx=[];for(const p of cur){const x=p%w;for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w]){if(q<0||q>=N||BG[q]||R[q]||D[q]>=T)continue;R[q]=1;lay[q]=k;nx.push(q);}}cur=nx;}
+  const rd=new Uint16Array(N);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!R[p])continue;const a=x>0?rd[p-1]:0,b=y>0?rd[p-w]:0,c=x>0&&y>0?rd[p-w-1]:0,e=x<w-1&&y>0?rd[p-w+1]:0;rd[p]=Math.min(a,b,c,e)+1;}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const p=y*w+x;if(!R[p])continue;const a=x<w-1?rd[p+1]:0,b=y<h-1?rd[p+w]:0,c=x<w-1&&y<h-1?rd[p+w+1]:0,e=x>0&&y<h-1?rd[p+w-1]:0;rd[p]=Math.min(rd[p],Math.min(a,b,c,e)+1);}
+  const tau=Math.max(3,Math.round(Math.min(w,h)*.022)),L=Math.max(2,Math.round(Math.min(w,h)*.016)),seen=new Uint8Array(N);
+  for(let s0=0;s0<N;s0++){if(!R[s0]||seen[s0])continue;const list=[];let mx=0;sp=0;st[sp++]=s0;seen[s0]=1;
+   while(sp){const p=st[--sp];list.push(p);if(rd[p]>mx)mx=rd[p];const x=p%w;for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w]){if(q<0||q>=N||!R[q]||seen[q])continue;seen[q]=1;st[sp++]=q;}}
+   for(const p of list)if(rough||mx<=tau||lay[p]<=L)BG[p]=1;}}
+ /* 옷 안쪽에 갇힌 배경(팔과 몸 사이 등): 배경색과 거의 같고 매끈한 넓은 영역만 */
+ {const seen=new Uint8Array(N),minA=Math.max(30,N*.004);
+  for(let s=0;s<N;s++){if(seen[s]||BG[s]||D[s]>=Ts)continue;
+   let n=0,sum=0;sp=0;st[sp++]=s;seen[s]=1;const list=[];
+   while(sp){const p=st[--sp];list.push(p);n++;sum+=D[p];const x=p%w;
+    for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w]){if(q<0||q>=N||seen[q]||BG[q]||D[q]>=Ts)continue;seen[q]=1;st[sp++]=q;}}
+   if(n>=minA&&sum/n<Math.max(4,T*.28))for(const p of list)BG[p]=1;}}
+ /* 4) 옷 덩어리 나누기 → 큰 덩어리만 남기고 숫자(흰 글씨)·잡티 제거 */
+ /* 옷에 살짝 닿은 배지·숫자도 떼어 내기: 가늘게 이어진 곳은 깎아서 덩어리를 나눈 뒤 원래 모양으로 되돌림 */
+ const lab=new Int32Array(N).fill(-1),dt=new Uint16Array(N);
+ {const INF=65535;
+  for(let p=0;p<N;p++)dt[p]=BG[p]?0:INF;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!dt[p])continue;let m=INF;
+   if(x===0||y===0||x===w-1||y===h-1)m=0;else m=Math.min(dt[p-1],dt[p-w],dt[p-w-1],dt[p-w+1]);dt[p]=Math.min(dt[p],m+1);}
+  for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const p=y*w+x;if(!dt[p])continue;let m=INF;
+   if(x===0||y===0||x===w-1||y===h-1)m=0;else m=Math.min(dt[p+1],dt[p+w],dt[p+w+1],dt[p+w-1]);dt[p]=Math.min(dt[p],m+1);}
+  const r=Math.max(1,Math.round(Math.min(w,h)*.012));let nl=0;
+  for(let s=0;s<N;s++){if(dt[s]<=r||lab[s]>=0)continue;sp=0;st[sp++]=s;lab[s]=nl;
+   while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const q=yy*w+xx;if(dt[q]<=r||lab[q]>=0)continue;lab[q]=nl;st[sp++]=q;}}}
+   nl++;}
+  /* 깎인 가장자리는 가까운 덩어리로 (너비 우선) */
+  let cur=[];for(let p=0;p<N;p++)if(lab[p]>=0)cur.push(p);
+  while(cur.length){const nx=[];for(const p of cur){const x=p%w,l=lab[p];for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w]){if(q<0||q>=N||BG[q]||lab[q]>=0)continue;lab[q]=l;nx.push(q);}}cur=nx;}
+  /* 씨앗이 없던 아주 가는 덩어리는 따로 */
+  for(let s=0;s<N;s++){if(BG[s]||lab[s]>=0)continue;sp=0;st[sp++]=s;lab[s]=nl;
+   while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const q=yy*w+xx;if(BG[q]||lab[q]>=0)continue;lab[q]=nl;st[sp++]=q;}}}
+   nl++;}
+  var comps=Array.from({length:nl},()=>({n:0,lum:0,sat:0,x0:w,y0:h,x1:-1,y1:-1,px:[]}));
+  for(let p=0;p<N;p++){const l=lab[p];if(l<0)continue;const c=comps[l],x=p%w,y=(p-x)/w;c.n++;c.px.push(p);if(x<c.x0)c.x0=x;if(x>c.x1)c.x1=x;if(y<c.y0)c.y0=y;if(y>c.y1)c.y1=y;}
+  comps=comps.filter(c=>c.n);}
+ /* 카드 모서리에만 있는 덩어리 = 개수 숫자·레벨 배지·시즌 표시 (옷은 카드 가운데 줄에 있음) */
+ for(const c of comps){const inX=c.x1<w*.42||c.x0>w*.58,inY=c.y1<h*.32||c.y0>h*.68;c.corner=(inX&&inY)||(c.x0>w*.5&&c.y1<h*.18);c.side=(c.x0>w*.58?'r':'l')+(c.y0>h*.68?'b':'t');}
+ let big=0,main=null;for(const c of comps)if(!c.corner&&c.n>big){big=c.n;main=c;}
+ if(!main)for(const c of comps)if(c.n>big){big=c.n;main=c;}
+ /* 오른쪽 위 시즌 표시·레벨 배지가 옷 위쪽에 붙어 있으면: 더 깊게 깎아 분리되는 오른쪽 위 조각만 떼어 냄 */
+ if(main&&main.n>50){
+  const r2=Math.max(3,Math.round(Math.min(w,h)*.024)),own=new Int32Array(N).fill(-1),inMain=new Uint8Array(N);
+  for(const p of main.px)inMain[p]=1;let nl=0;const sz=[],bb=[];
+  for(const s0 of main.px){if(dt[s0]<=r2||own[s0]>=0)continue;sp=0;st[sp++]=s0;own[s0]=nl;
+   while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-1;dx<=1;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const q=yy*w+xx;if(!inMain[q]||dt[q]<=r2||own[q]>=0)continue;own[q]=nl;st[sp++]=q;}}}
+   nl++;}
+  if(nl>1){
+   let cur=main.px.filter(p=>own[p]>=0);
+   while(cur.length){const nx=[];for(const p of cur){const x=p%w,l=own[p];for(const q of [x>0?p-1:-1,x<w-1?p+1:-1,p-w,p+w]){if(q<0||q>=N||!inMain[q]||own[q]>=0)continue;own[q]=l;nx.push(q);}}cur=nx;}
+   for(let i=0;i<nl;i++){sz[i]=0;bb[i]=[w,h,-1,-1];}
+   for(const p of main.px){const l=own[p];if(l<0)continue;sz[l]++;const x=p%w,y=(p-x)/w,b=bb[l];if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;}
+   const cut=new Set();for(let i=0;i<nl;i++){const b=bb[i];if(b[0]>w*.55&&b[3]<h*.3&&sz[i]<main.n*.35)cut.add(i);}
+   if(cut.size){const rest=[],gone=[];for(const p of main.px)(cut.has(own[p])?gone:rest).push(p);
+    main.px=rest;main.n=rest.length;big=Math.max(big,0);comps.push({n:gone.length,px:gone,corner:true,side:'rt',x0:0,y0:0,x1:0,y1:0});}
+  }
+ }
+ const KEEP=new Uint8Array(N),DROP=new Uint8Array(N),ALL=new Uint8Array(N);
+ let kept=0,dropped=0;const coins=[];
+ for(const c of comps){
+  const corner=c!==main&&c.corner;
+  const edge=c!==main&&(c.x0<=1||c.y0<=1||c.x1>=w-2||c.y1>=h-2)&&((c.x1-c.x0)<w*.08||(c.y1-c.y0)<h*.08||c.n<big*.3);
+  const keep=!corner&&!edge&&c.n>=Math.max(12,big*.02);
+  for(const p of c.px){(keep?KEEP:DROP)[p]=1;ALL[p]=1;}
+  if(keep)kept++;else dropped++;
+  if(corner&&c.side==='lb'&&c.n>=big*.03)coins.push(c);
+  c.px=null;
+ }
+ /* 왼쪽 아래 아이콘 바로 오른쪽의 레벨 숫자(반투명 흰 글씨): 배경이 하얗게 밝아진 픽셀만 지움 */
+ for(const c of coins){
+  const ch=c.y1-c.y0+1,xa=c.x1+1,ya=Math.round(c.y0+ch*.1),yb=Math.round(c.y1-ch*.05);
+  let xb=Math.min(w-1,Math.round(c.x1+ch*.7));
+  const T2=new Uint8Array(N),colN=new Int32Array(w);let any=0;
+  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const p=y*w+x;if(!ALL[p]&&!(D[p]>=T*.7))continue;
+   let dot=0,ww=0,dd=0;for(let k=0;k<3;k++){const dv=d[p*4+k]-bg[p*3+k],wv=255-bg[p*3+k];dot+=dv*wv;ww+=wv*wv;dd+=dv*dv;}
+   const a=dot/Math.max(1,ww),res=Math.sqrt(Math.max(0,dd-a*a*ww));
+   if(a>.1&&res<14+40*a){T2[p]=1;colN[x]++;any++;}}
+  if(!any)continue;
+  /* 글자 열만: 아이콘 옆에서 시작해 두 칸 이상 비면 끝 */
+  {const minN=Math.max(2,Math.round((yb-ya)*.12));let started=false,gap=0,end=xa-1;
+   for(let x=xa;x<=xb;x++){if(colN[x]>=minN){started=true;gap=0;end=x;}else if(started&&++gap>=Math.max(3,Math.round(ch*.09)))break;else if(!started&&x-xa>ch*.2)break;}
+   xb=Math.min(xb,end);
+   for(let y=ya;y<=yb;y++)for(let x=xb+1;x<w&&x<=c.x1+ch;x++)T2[y*w+x]=0;}
+  /* 글자 둘레 1픽셀까지 */
+  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const p=y*w+x;if(T2[p]!==1)continue;
+   for(const q of [p-1,p+1,p-w,p+w])if(q>=0&&q<N&&!T2[q]&&(q%w)>=xa&&(q%w)<=xb&&D[q]<T*2.2)T2[q]=2;}
+  for(let p=0;p<N;p++)if(T2[p]&&KEEP[p]){KEEP[p]=0;DROP[p]=1;}
+ }
+ for(let p=0;p<N;p++)if(FRAME[p])DROP[p]=1;
+ /* 5) 가장자리 부드럽게 + 배경색 번짐 제거 */
+ const lo=T*.45,hi=T*1.5;
+ function alphaOf(M){
+  const A=new Uint8ClampedArray(N);
+  for(let p=0;p<N;p++){
+   if(!M[p])continue;const x=p%w;
+   const e=(x>0&&!M[p-1])||(x<w-1&&!M[p+1])||(p>=w&&!M[p-w])||(p<N-w&&!M[p+w]);
+   if(!e){A[p]=255;continue;}
+   const t=Math.max(0,Math.min(1,(D[p]-lo)/(hi-lo)));A[p]=Math.round(255*t*t*(3-2*t));
+  }
+  for(let p=0;p<N;p++){ /* 바깥쪽 한 줄: 옷과 붙은 배경 픽셀도 색 차이만큼 살짝 */
+   if(M[p]||FRAME[p])continue;const x=p%w;
+   const near=(x>0&&M[p-1])||(x<w-1&&M[p+1])||(p>=w&&M[p-w])||(p<N-w&&M[p+w]);
+   if(!near)continue;const t=Math.max(0,Math.min(1,(D[p]-lo)/(hi-lo)));A[p]=Math.round(200*t*t*(3-2*t));
+  }
+  return A;
+ }
+ /* 배경을 뺀 옷 색 (알파 0~255 어디서든 쓰는 색 지도) */
+ const fgCol=new Uint8ClampedArray(N*3);
+ /* 가장자리 1픽셀 살짝 조이기: 원래 카드 배경색 테두리(다른 색 카드 위에서 보이는 띠)를 줄임 */
+ const choke=a=>{const o=new Uint8ClampedArray(N);for(let p=0;p<N;p++){const v=a[p];if(!v)continue;const x=p%w;
+  const m=Math.min(v,x>0?a[p-1]:0,x<w-1?a[p+1]:0,p>=w?a[p-w]:0,p<N-w?a[p+w]:0);o[p]=(v+m*2)/3;}return o;};
+ const A=choke(alphaOf(KEEP)),AF=choke(alphaOf(ALL));
+ for(let p=0;p<N;p++){const a=Math.max(A[p],AF[p]);const af=a/255;
+  for(let c=0;c<3;c++)fgCol[p*3+c]=af>=.999||af<.04?d[p*4+c]:(d[p*4+c]-(1-af)*bg[p*3+c])/af;}
+ const cut=document.createElement('canvas');cut.width=w;cut.height=h;
+ const co=cut.getContext('2d'),od=co.createImageData(w,h),o=od.data;
+ for(let p=0;p<N;p++){const a=A[p];if(a<10)continue;o[p*4]=fgCol[p*3];o[p*4+1]=fgCol[p*3+1];o[p*4+2]=fgCol[p*3+2];o[p*4+3]=a;}
+ co.putImageData(od,0,0);
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let p=0;p<N;p++){if(A[p]<10)continue;const x=p%w,y=(p-x)/w;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ if(x1<0)throw Error('옷을 찾지 못했어요. 배경이 단색 카드인 사진을 넣어 주세요.');
+ /* 6) 원본 그대로 쓸 때: 숫자 자리만 배경색으로 메운 사진 */
+ const clean=document.createElement('canvas');clean.width=w;clean.height=h;
+ const cl=clean.getContext('2d'),cd=cl.createImageData(w,h),q=cd.data;q.set(d);
+ const R=Math.max(2,Math.round(Math.min(w,h)*.012)),INP=new Uint8Array(N);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(KEEP[p])continue;let hit=false;
+  for(let dy=-R;dy<=R&&!hit;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-R;dx<=R;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;if(DROP[yy*w+xx]){hit=true;break;}}}
+  if(hit){INP[p]=1;for(let c=0;c<3;c++)q[p*4+c]=bg[p*3+c];}}
+ cl.putImageData(cd,0,0);
+ return {w,h,cut,clean,data:d,inpaint:INP,alpha:A,alphaAll:AF,fg:fgCol,coef,T,bbox:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1},keep:kept,drop:dropped};
+}
+/* 결과 크기(W×H)의 깨끗한 배경: 첫 번째(뒤) 사진의 배경 그라데이션 */
+function bgCanvas(coef,W,H){
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H),o=im.data,bg=evalBg(coef,W,H);
+ let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff-.5;};
+ for(let p=0;p<W*H;p++){const n=rnd()*1.2;o[p*4]=bg[p*3]+n;o[p*4+1]=bg[p*3+1]+n;o[p*4+2]=bg[p*3+2]+n;o[p*4+3]=255;}
+ x.putImageData(im,0,0);return c;
+}
+root.SnaSetEngine={analyze,bgCanvas,evalBg};
+})(window);
+</script>
+<script id="sna-set-merge" type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
+/* SnaSetMerge v13.5.5 — 대필판 옷 목록에서 세트(상의·하의 등)를 골라 한 장으로 합치기.
+   첫 번째로 고른 사진이 바탕(크기 그대로, 뒤쪽), 나머지는 배경을 지워 앞에 겹칩니다. 결과 크기 = 첫 사진 크기(키우지 않음). */
+(function(){
+'use strict';
+const E=window.SnaSetEngine,$=id=>document.getElementById(id);
+const modal=$('sna-sm');if(!E||!modal)return;
+const canvas=$('sna-sm-canvas'),ctx=canvas.getContext('2d'),pick=$('sna-sm-pick'),empty=$('sna-sm-empty'),ctl=$('sna-sm-ctl'),
+ size=$('sna-sm-size'),sizeV=$('sna-sm-sizeV'),status=$('sna-sm-status'),applyBtn=$('sna-sm-apply'),saveBtn=$('sna-sm-save'),
+ eraseBtn=$('sna-sm-erase'),brushRow=$('sna-sm-brush'),bsize=$('sna-sm-bsize'),undoBtn=$('sna-sm-undo'),fileIn=$('sna-sm-file');
+const cache=new Map(); /* id → Promise<analysis> */
+let items=[],order=[],pieces=new Map(),zorder=[],sel=null,W=0,H=0,bgCan=null,brush=null,busy=0,strokes=[],token=0;
+const say=t=>{status.textContent=t||'';};
+
+function loadImg(url){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 불러오지 못했어요.'));i.src=url;});}
+function analyzeItem(it){
+ if(!cache.has(it.id))cache.set(it.id,loadImg(it.url).then(img=>new Promise(r=>setTimeout(r,0)).then(()=>E.analyze(img))).catch(e=>{cache.delete(it.id);throw e;}));
+ return cache.get(it.id);
+}
+/* ---- 조각(piece) ---- */
+function makePiece(id,an){const n=an.w*an.h;
+ const lay=document.createElement('canvas');lay.width=an.w;lay.height=an.h;
+ return {id,an,mask:new Uint8Array(n),lay,lctx:lay.getContext('2d'),la:new Uint8ClampedArray(n),k:1,s:1,ox:0,oy:0,dirty:true,mode:''};}
+const isBase=p=>p&&p.id===order[0];
+const sc=p=>p.k*p.s;
+function identity(p){return isBase(p)&&Math.abs(p.s-1)<1e-3&&Math.abs(p.ox)<.5&&Math.abs(p.oy)<.5&&Math.abs(p.k-1)<1e-6;}
+function buildLayer(p){
+ const an=p.an,n=an.w*an.h,mode=identity(p)?'clean':'cut';
+ if(!p.dirty&&p.mode===mode)return;
+ const im=p.lctx.createImageData(an.w,an.h),o=im.data,d=an.data,m=p.mask,la=p.la;
+ for(let i=0;i<n;i++){
+  let a,src;
+  if(m[i]===1)a=0;
+  else if(m[i]===2){a=255;src=0;}
+  else if(mode==='clean'){a=an.inpaint[i]?0:255;src=0;}
+  else {a=an.alpha[i];src=1;}
+  la[i]=a;if(!a)continue;
+  if(src){o[i*4]=an.fg[i*3];o[i*4+1]=an.fg[i*3+1];o[i*4+2]=an.fg[i*3+2];}
+  else {o[i*4]=d[i*4];o[i*4+1]=d[i*4+1];o[i*4+2]=d[i*4+2];}
+  o[i*4+3]=a;
+ }
+ p.lctx.putImageData(im,0,0);p.dirty=false;p.mode=mode;
+}
+/* 옷 부분의 불투명도(바탕 사진을 그대로 쓸 때도 카드 배경이 아니라 옷 모양으로 판단) */
+function alphaAt(p,i){const m=p.mask[i];if(m===1)return 0;if(m===2)return 255;return p.mode==='clean'?p.an.alpha[i]:p.la[i];}
+function liveBox(p){ /* 지금 보이는 옷의 테두리 상자(조각 좌표) */
+ buildLayer(p);const an=p.an;let x0=an.w,y0=an.h,x1=-1,y1=-1;
+ for(let y=0;y<an.h;y++)for(let x=0;x<an.w;x++)if(alphaAt(p,y*an.w+x)>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ return x1<0?{...an.bbox}:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+function place(p,idx){
+ const an=p.an,b=an.bbox;
+ if(idx===0){p.k=1;p.s=1;p.ox=0;p.oy=0;return;}
+ p.k=H/an.h;p.s=idx===1?.85:idx===2?.75:.65;const s=sc(p);
+ p.oy=H*.955-(b.y+b.h)*s;
+ if(idx===1)p.ox=W*.985-(b.x+b.w)*s;
+ else if(idx===2)p.ox=W*.015-b.x*s;
+ else p.ox=W/2-(b.x+b.w/2)*s;
+}
+function resetAll(){
+ const base=pieces.get(order[0]);if(!base)return;
+ W=base.an.w;H=base.an.h;bgCan=E.bgCanvas(base.an.coef,W,H);
+ zorder=order.slice();strokes.length=0;
+ order.forEach((id,i)=>{const p=pieces.get(id);p.mask.fill(0);p.dirty=true;place(p,i);});
+ sel=order.length>1?order[1]:order[0];syncCtl();draw();
+}
+/* ---- 그리기 ---- */
+function compose(c,f,withUi){
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ c.drawImage(bgCan,0,0,W*f,H*f);
+ for(const id of zorder){const p=pieces.get(id);if(!p)continue;buildLayer(p);const s=sc(p);
+  c.drawImage(p.lay,p.ox*f,p.oy*f,p.an.w*s*f,p.an.h*s*f);}
+ if(withUi&&sel&&pieces.has(sel)&&order.length>1){const p=pieces.get(sel),b=liveBox(p),s=sc(p);
+  c.save();c.setLineDash([6,5]);c.lineWidth=2;c.strokeStyle='#9fc4ff';
+  c.strokeRect((p.ox+b.x*s)*f-2,(p.oy+b.y*s)*f-2,b.w*s*f+4,b.h*s*f+4);c.restore();}
+}
+function fitCanvas(){
+ if(!W)return 1;const box=canvas.parentElement.clientWidth||320,dw=Math.min(box,440),dh=dw*H/W,dpr=Math.min(3,window.devicePixelRatio||1);
+ canvas.style.width=dw+'px';canvas.style.height=dh+'px';const cw=Math.round(dw*dpr),ch=Math.round(dh*dpr);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}return cw/W;
+}
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+ const ready=order.length>=2&&order.every(id=>pieces.has(id));
+ canvas.hidden=!ready;empty.hidden=ready;ctl.hidden=!ready;applyBtn.disabled=!ready||busy>0;saveBtn.disabled=!ready||busy>0;
+ if(!ready)return;const f=fitCanvas();ctx.clearRect(0,0,canvas.width,canvas.height);compose(ctx,f,true);});}
+function syncCtl(){const p=pieces.get(sel);if(!p)return;const v=Math.round(p.s*100);size.value=String(v);sizeV.textContent=v+'%';
+ undoBtn.disabled=!strokes.length;}
+/* ---- 고르기 목록 ---- */
+function renderPick(){
+ pick.replaceChildren();
+ items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='sna-sm-thumb';const at=order.indexOf(it.id);
+  if(at>=0){b.classList.add('on');const n=document.createElement('span');n.className='sna-sm-no';n.textContent=at===0?'1 뒤':String(at+1);b.append(n);}
+  const im=document.createElement('img');im.src=it.url;im.alt=(it.name||'옷')+' 사진';b.prepend(im);
+  b.setAttribute('aria-pressed',at>=0?'true':'false');b.onclick=()=>toggle(it.id);pick.append(b);});
+ const add=document.createElement('button');add.type='button';add.className='sna-sm-thumb sna-sm-add';add.innerHTML='＋<small>사진 추가</small>';add.onclick=()=>fileIn.click();pick.append(add);
+}
+async function toggle(id){
+ const at=order.indexOf(id);
+ if(at>=0)order.splice(at,1);else order.push(id);
+ renderPick();await ensure();
+}
+async function ensure(){
+ const my=++token;
+ const need=order.filter(id=>!pieces.has(id));
+ if(need.length){busy++;say('옷 모양을 찾는 중…');draw();
+  try{for(const id of need){const it=items.find(x=>x.id===id);if(!it)continue;const an=await analyzeItem(it);if(!pieces.has(id))pieces.set(id,makePiece(id,an));}}
+  catch(e){say('⚠ '+(e.message||e));}
+  finally{busy--;}
+ }
+ if(my!==token)return;
+ for(const id of [...pieces.keys()])if(!order.includes(id))pieces.delete(id);
+ order=order.filter(id=>pieces.has(id));
+ if(order.length>=2){resetAll();say(order.length===2?'옷을 끌어서 옮기고, 두 손가락으로 벌리면 크기가 바뀌어요.':'');}
+ else {sel=null;say(order.length===1?'함께 합칠 옷을 하나 더 누르세요.':'');}
+ draw();
+}
+/* ---- 터치: 옮기기·크기·지우개 ---- */
+const ptrs=new Map();let drag=null;
+function toOut(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
+function hit(pt){
+ for(let i=zorder.length-1;i>=0;i--){const p=pieces.get(zorder[i]);if(!p)continue;buildLayer(p);const s=sc(p),lx=Math.floor((pt.x-p.ox)/s),ly=Math.floor((pt.y-p.oy)/s);
+  if(lx<0||ly<0||lx>=p.an.w||ly>=p.an.h)continue;if(alphaAt(p,ly*p.an.w+lx)>40)return p;}
+ return null;
+}
+function paint(p,pt){
+ const s=sc(p),r=Math.max(1,(Number(bsize.value)||10)/100*W*.5/s),cx=(pt.x-p.ox)/s,cy=(pt.y-p.oy)/s,w=p.an.w,h=p.an.h,v=brush==='restore'?2:1;
+ const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(w-1,Math.ceil(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(h-1,Math.ceil(cy+r));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r)p.mask[y*w+x]=v;
+ p.dirty=true;draw();
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(order.length<2)return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);
+ ptrs.set(e.pointerId,toOut(e));const pt=ptrs.get(e.pointerId);
+ if(ptrs.size===2&&sel){const [a,b]=[...ptrs.values()],p=pieces.get(sel),bb=liveBox(p),s=sc(p);
+  drag={pinch:true,d0:Math.hypot(a.x-b.x,a.y-b.y)||1,s0:p.s,cx:p.ox+(bb.x+bb.w/2)*s,cy:p.oy+(bb.y+bb.h/2)*s,bx:bb.x+bb.w/2,by:bb.y+bb.h/2};return;}
+ if(ptrs.size>2)return;
+ if(brush){let p=pieces.get(sel);const h=hit(pt);if(!p||(h&&h!==p&&brush==='erase')){p=h||p;if(p){sel=p.id;syncCtl();}}
+  if(!p)return;strokes.push({id:p.id,mask:p.mask.slice()});if(strokes.length>30)strokes.shift();undoBtn.disabled=false;
+  drag={brush:true,id:p.id};paint(p,pt);return;}
+ const p=hit(pt);if(p){sel=p.id;syncCtl();drag={id:p.id,x:pt.x,y:pt.y,ox:p.ox,oy:p.oy};}else drag=null;draw();
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,toOut(e));if(!drag)return;e.preventDefault();
+ if(drag.pinch){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],p=pieces.get(sel);if(!p)return;
+  p.s=Math.max(.3,Math.min(1.2,drag.s0*Math.hypot(a.x-b.x,a.y-b.y)/drag.d0));const s=sc(p);p.ox=drag.cx-drag.bx*s;p.oy=drag.cy-drag.by*s;p.dirty=true;syncCtl();draw();return;}
+ const pt=ptrs.get(e.pointerId),p=pieces.get(drag.id);if(!p)return;
+ if(drag.brush){paint(p,pt);return;}
+ const wasId=identity(p);p.ox=drag.ox+pt.x-drag.x;p.oy=drag.oy+pt.y-drag.y;if(wasId!==identity(p))p.dirty=true;draw();
+});
+const up=e=>{ptrs.delete(e.pointerId);if(!ptrs.size)drag=null;else if(drag?.pinch)drag=null;};
+canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+size.addEventListener('input',()=>{const p=pieces.get(sel);if(!p)return;const bb=liveBox(p),s0=sc(p),cx=p.ox+(bb.x+bb.w/2)*s0,cy=p.oy+(bb.y+bb.h/2)*s0;
+ p.s=Math.max(.3,Math.min(1.2,Number(size.value)/100));const s=sc(p);p.ox=cx-(bb.x+bb.w/2)*s;p.oy=cy-(bb.y+bb.h/2)*s;p.dirty=true;sizeV.textContent=size.value+'%';draw();});
+$('sna-sm-front').onclick=()=>{if(!sel)return;const i=zorder.indexOf(sel);if(i<0)return;zorder.splice(i,1);if(i===zorder.length)zorder.unshift(sel);else zorder.push(sel);draw();};
+$('sna-sm-reset').onclick=()=>{resetAll();say('처음 배치로 돌렸어요.');};
+eraseBtn.onclick=()=>{brush=brush?null:'erase';eraseBtn.classList.toggle('kl8-active',!!brush);brushRow.hidden=!brush;
+ brushRow.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('kl8-active',b.dataset.mode===brush));
+ say(brush?'고른 옷(점선 상자)에서 남은 숫자·배지를 문질러 지우세요. 잘못 지운 곳은 ‘되살리기’로 문지르면 돌아와요.':'');};
+brushRow.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{brush=b.dataset.mode;brushRow.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('kl8-active',x===b));});
+undoBtn.onclick=()=>{const s=strokes.pop();if(s){const p=pieces.get(s.id);if(p){p.mask.set(s.mask);p.dirty=true;}}undoBtn.disabled=!strokes.length;draw();};
+/* ---- 결과 ---- */
+function exportBlob(){
+ const c=document.createElement('canvas');c.width=W;c.height=H;compose(c.getContext('2d'),1,false);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('사진을 만들지 못했어요.')),'image/jpeg',.95));
+}
+applyBtn.onclick=async()=>{
+ if(order.length<2)return;applyBtn.disabled=true;
+ try{const blob=await exportBlob(),n=order.length;await window.SnaBoard.mergeClothes(order.slice(),blob);close();order=[];pieces.clear();
+  toast(`✓ 옷 ${n}장을 세트 한 장으로 합쳤어요. 잘못 합쳤으면 ‘↶ 되돌리기’를 누르세요.`);}
+ catch(e){say('⚠ '+(e.message||e));applyBtn.disabled=false;}
+};
+saveBtn.onclick=async()=>{
+ if(order.length<2)return;try{const blob=await exportBlob();
+  await window.SnaShareFiles([new File([blob],'set_'+Date.now()+'.jpg',{type:'image/jpeg'})]);}catch(e){say('⚠ '+(e.message||e));}
+};
+fileIn.addEventListener('change',async()=>{const files=[...fileIn.files];fileIn.value='';if(!files.length)return;
+ const ids=window.SnaBoard?.addClothesFiles?.(files)||[];items=window.SnaBoard.listClothes();for(const id of ids)if(!order.includes(id))order.push(id);renderPick();await ensure();});
+let toastT=0;function toast(t){const el=$('sna-sm-toast');if(!el)return;el.textContent=t;el.hidden=false;el.style.opacity='1';clearTimeout(toastT);
+ toastT=setTimeout(()=>{el.style.opacity='0';toastT=setTimeout(()=>{el.hidden=true;},350);},3200);}
+function close(){modal.hidden=true;brush=null;eraseBtn.classList.remove('kl8-active');brushRow.hidden=true;document.documentElement.style.overflow='';}
+$('sna-sm-close').onclick=close;
+modal.addEventListener('click',e=>{if(e.target===modal)close();});
+window.addEventListener('resize',()=>{if(!modal.hidden)draw();});
+function open(){
+ if(!window.canUseFeature?.('board'))return window.uiAlert?.('대필판 이용 권한이 필요합니다.');
+ items=window.SnaBoard?.listClothes?.()||[];
+ const live=new Set(items.map(x=>x.id));for(const k of [...cache.keys()])if(!live.has(k))cache.delete(k);
+ order=order.filter(id=>live.has(id));
+ modal.hidden=false;document.documentElement.style.overflow='hidden';renderPick();
+ if(order.length<2){pieces.clear();order=[];say(items.length<2?'대필판 옷 목록에 사진이 2장 이상 있어야 해요. ＋로 바로 추가할 수 있어요.':'');}
+ ensure();
+}
+window.SnaSetMerge={open,close,_state:()=>({order:order.slice(),zorder:zorder.slice(),sel,W,H,pieces:[...pieces.values()].map(p=>({id:p.id,k:p.k,s:p.s,ox:p.ox,oy:p.oy,bbox:p.an.bbox,marks:p.mask.reduce((a,v)=>a+(v?1:0),0)}))})};
+document.getElementById('b_setMergeOpen')?.addEventListener('click',open);
+})();
 </script>
 
 <script id="sna-kill-engine-v2" type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
@@ -10072,13 +11264,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SnaK
  })();
 </script>
 
-<div class="sna-version-bar" id="sna-version-bar" aria-label="현재 버전">v13.3.0 · 옷 카드 인식 개선 · 모두 같은 크기</div>
+<div class="sna-version-bar" id="sna-version-bar" aria-label="현재 버전">v13.5.5 · 세트 옷 합치기</div>
 <div id="sna-update-toast" role="status" hidden style="position:fixed;z-index:100200;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);max-width:min(92vw,400px);background:#203757;border:1px solid #658abb;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 26px #0009;font:13px system-ui;line-height:1.65">
- <strong>v13.3.0 업데이트 안내</strong><div><b>옷 추출</b>: 옷장 사진의 카드를 경계선으로 정확히 찾아, 모든 카드가 같은 크기로 잘립니다(상의·바지·신발·가방·마스크·안경 모두). v13.2.1: <b>두 장 대필판 행·열</b>: 고스펙·중스펙 2장 연결에서 옷과 총기의 열(가로)×행(세로)을 직접 고를 수 있어요. 모든 사진은 같은 크기로 들어가고(사진을 키우지 않음), 판 크기가 배열에 맞춰 자동으로 바뀝니다. v13.1.0: <b>계정 보호</b>: 계정 공유 등 부정 이용 확인을 위해 이용 기록에 기기 종류·브라우저와 기기 구분용 무작위 번호가 함께 기록됩니다(개인 식별 정보는 기록하지 않습니다). v13.0.0: <b>킬로그 커팅 새 인식</b>: '킬 알림' 글자와 총 아이콘을 찾아 폰·패드 화면 크기와 상관없이 인식하고, 배경 삭제 없이 킬로그 직사각형 그대로 자릅니다. 위·아래로 붙은 장식도 직사각형 안에 포함됩니다. 서버 연결이 필요 없고, 사진을 추가하면 바로 잘립니다. 보정 화면은 없애고 버튼을 줄였습니다. <b>대필판 연동</b>: 킬로그 결과의 「🔫 대필판에 넣기」로 총기칸에 바로 붙이고, 대필판의 「🎯 총기칸 킬로그」에서 위치·크기를 조절할 수 있습니다. 작업 자동복구, 되돌리기, 고화질 저장, 사진 순서 변경, 추출 검토, 공통 공유, 킬로그 오른쪽 직각 고정이 추가됐습니다. v12.5.1: 킬로그 메뉴에 예시 사진을 포함했습니다. v12.5.0: 이미지 합치기 작업 설정의 되돌리기·다시 실행·이전 작업 복원 버튼 디자인을 개선했습니다. v12.5.0: 관리자 후기 목록의 게시 상태 동기화, 「전시관 게시 / 게시 취소 / 후기 삭제」 버튼을 정리했습니다. 새 후기 작성창에는 익명 전시 가능성을 사전 안내하며, 과거 비공개 후기는 자동 공개하지 않습니다. 기존 추출·통계·사진 삭제·관리자 후기 면제는 유지됩니다.</div>
+ <strong>v13.5.5 업데이트 안내</strong><div><b>세트 합치기</b>: 대필판 옷 목록의 「🧩 세트 합치기」로 상의·하의처럼 따로 나온 세트 옷을 배경을 지워 한 장으로 합쳐요(숫자·배지 자동 제거, 끌어서 위치·크기 조절). v13.5.4: <b>관리자 창</b>: 회원 승인을 맨 위에 두고, 나머지 메뉴는 눌러서 여는 목록으로 접었어요. v13.5.3: <b>총 자르기 · 옷 추출</b>: 한 종류에 카드가 1~3장뿐인 사진에서 엉뚱한 곳이 잡히고 카드를 눌러도 선택되지 않던 문제를 고쳤어요. v13.5.2: <b>글씨 그림자 통일</b>: 대필 이름·보조 문구·옷 이름·총 레벨의 테두리와 그림자가 문의 문구와 똑같은 두께·거리로 그려지고, 사진 위 글씨 그림자도 문의 문구만큼 진하게 보여요. v13.5.0: <b>원클릭 대필</b>: 옷·총 캡처만 고르면 대필판이 자동으로 완성돼요(☰ 더보기 → ⚡ 원클릭 대필). 토큰을 충전하면 승인 대기 중인 계정도 이용할 수 있어요. v13.4.0: <b>총 자르기</b>: 총 스킨 목록의 카드도 경계선으로 정확히 찾아 모두 같은 크기로 잘립니다(회색·남색 카드 포함). v13.3.0: <b>옷 추출</b>: 옷장 사진의 카드를 경계선으로 정확히 찾아, 모든 카드가 같은 크기로 잘립니다(상의·바지·신발·가방·마스크·안경 모두). v13.2.1: <b>두 장 대필판 행·열</b>: 고스펙·중스펙 2장 연결에서 옷과 총기의 열(가로)×행(세로)을 직접 고를 수 있어요. 모든 사진은 같은 크기로 들어가고(사진을 키우지 않음), 판 크기가 배열에 맞춰 자동으로 바뀝니다. v13.1.0: <b>계정 보호</b>: 계정 공유 등 부정 이용 확인을 위해 이용 기록에 기기 종류·브라우저와 기기 구분용 무작위 번호가 함께 기록됩니다(개인 식별 정보는 기록하지 않습니다). v13.0.0: <b>킬로그 커팅 새 인식</b>: '킬 알림' 글자와 총 아이콘을 찾아 폰·패드 화면 크기와 상관없이 인식하고, 배경 삭제 없이 킬로그 직사각형 그대로 자릅니다. 위·아래로 붙은 장식도 직사각형 안에 포함됩니다. 서버 연결이 필요 없고, 사진을 추가하면 바로 잘립니다. 보정 화면은 없애고 버튼을 줄였습니다. <b>대필판 연동</b>: 킬로그 결과의 「🔫 대필판에 넣기」로 총기칸에 바로 붙이고, 대필판의 「🎯 총기칸 킬로그」에서 위치·크기를 조절할 수 있습니다. 작업 자동복구, 되돌리기, 고화질 저장, 사진 순서 변경, 추출 검토, 공통 공유, 킬로그 오른쪽 직각 고정이 추가됐습니다. v12.5.1: 킬로그 메뉴에 예시 사진을 포함했습니다. v12.5.0: 이미지 합치기 작업 설정의 되돌리기·다시 실행·이전 작업 복원 버튼 디자인을 개선했습니다. v12.5.0: 관리자 후기 목록의 게시 상태 동기화, 「전시관 게시 / 게시 취소 / 후기 삭제」 버튼을 정리했습니다. 새 후기 작성창에는 익명 전시 가능성을 사전 안내하며, 과거 비공개 후기는 자동 공개하지 않습니다. 기존 추출·통계·사진 삭제·관리자 후기 면제는 유지됩니다.</div>
  <button id="sna-update-close" type="button" style="background:#93b6ff;color:#14223a;border:0;border-radius:8px;padding:7px 12px;font-weight:750;margin-top:5px">확인</button>
 </div>
 <script type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
- (()=>{const version='13.3.0';try{const key='sna_last_seen_version',old=localStorage.getItem(key);if(old!==version){const pop=document.getElementById('sna-update-toast');if(pop)pop.hidden=false;document.getElementById('sna-update-close')?.addEventListener('click',()=>{if(pop)pop.hidden=true;});localStorage.setItem(key,version);let n=document.getElementById('sna-version-bar');n.title='v13.3.0: 옷 추출 카드 인식 개선 · 모든 카드 같은 크기로 자르기';}}catch(_){} })();
+ (()=>{const version='13.5.5';try{const key='sna_last_seen_version',old=localStorage.getItem(key);if(old!==version){const pop=document.getElementById('sna-update-toast');if(pop)pop.hidden=false;document.getElementById('sna-update-close')?.addEventListener('click',()=>{if(pop)pop.hidden=true;});localStorage.setItem(key,version);let n=document.getElementById('sna-version-bar');n.title='v13.5.5: 세트 옷 합치기 · 대필판 옷 목록';}}catch(_){} })();
 </script>
 
 <div id="sna-review-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sna-review-title">
