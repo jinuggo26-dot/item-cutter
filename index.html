@@ -2845,6 +2845,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  };
  let snaTokenPass=false;
  window.canUseFeature=feature=>{
+ if(feature==='setmerge')feature='clothes'; /* v13.5.7 세트 합치기는 옷 추출과 같은 권한 */
  if(feature==='gallery'||feature==='reviews'||feature==='chat')return !!authUser && (isAdminMode||(currentMember?.status==='approved'&&!expired(currentMember)));
  if(!FEATURE_NAMES[feature])return true;
  if(isAdminMode)return true;
@@ -2870,6 +2871,7 @@ html[data-sna-browser="allowed"] #sna-browser-gate{display:none!important}
  b.style.opacity=allowed?'1':'.52';
  b.setAttribute('aria-disabled',allowed?'false':'true');
  }
+ {const b=document.getElementById('btn-setmerge');if(b){const ok=window.canUseFeature('setmerge');b.title=ok?'세트 합치기':`${GRADE_NAMES[effective]} 등급에서는 이용 불가`;b.style.opacity=ok?'1':'.52';b.setAttribute('aria-disabled',ok?'false':'true');}}
  document.getElementById('btn-member-info').title=`내 정보 · ${GRADE_NAMES[effective]} 등급`;
  if(!authUser||(!isAdminMode&&(!currentMember||currentMember.status!=='approved'||expired(currentMember))))return;
  const active=document.querySelector('.global-tabs button.active');
@@ -4853,6 +4855,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
    <section><h3>3. 🎯 킬로그 커팅</h3><ol><li>총기 연구소에서 <strong>킬 알림</strong>을 선택한 화면을 캡처해 <strong>킬로그 커팅</strong>에 추가하세요. 추가하면 바로 자동으로 잘립니다.</li><li>인식은 <strong>'킬 알림' 글자와 바로 왼쪽의 흰 총 아이콘</strong>을 찾아서 합니다. 폰·패드 화면 크기나 비율과 상관없고, 서버 연결도 필요 없습니다.</li><li>배경은 지우지 않고 <strong>킬로그 직사각형 그대로</strong> 잘립니다. 위·아래로 붙은 장식은 기본으로 직사각형 안에 포함되고, <strong>장식까지 포함</strong> 체크를 끄면 바만 잘립니다.</li><li>위치가 조금 다르면 <strong>✂️ 영역 조정</strong>에서 박스를 옮기거나 모서리를 조절한 뒤 <strong>이 영역으로 자르기</strong>를 누르세요.</li><li><strong>🔫 대필판에 넣기</strong>를 누르고 총기를 고르면 대필판 총기칸에 킬로그가 바로 붙습니다. 위치·크기는 대필판의 <strong>🎯 총기칸 킬로그</strong>에서 조절하세요.</li></ol></section>
    <section><h3>4. 🖼️ 이미지 합치기</h3><ol><li><strong>합치기</strong>에서 여러 사진을 추가하세요.</li><li>배치와 순서를 확인하고 위치 옵션을 선택하세요.</li><li>미리보기에 문제가 없는지 확인한 뒤 <strong>JPG 이미지 저장</strong>을 누르세요.</li></ol></section>
    <section><h3>5. 📝 대필판 만들기</h3><ol><li><strong>대필판</strong>에서 옷 사진과 총기·차량 사진을 각각 추가하세요.</li><li>저스펙·중스펙·고스펙 판을 선택하고 사진 순서와 배치를 확인하세요.</li><li>문의 문구, 보조 문구, 대필 이름, 옷·총 이름과 레벨을 입력하세요.</li><li>필요하면 글자 크기·위치·색상·그림자를 조절하고 미리보기를 확인하세요.</li><li><strong>JPG 저장</strong>을 누르면 대필판 결과를 저장할 수 있어요.</li></ol></section>
+   <section><h3>5-1. 🧩 세트 옷 합치기</h3><ol><li>위쪽 <strong>🧩 세트 합치기</strong> 탭을 여세요. 👕 옷 추출에서 자른 옷이 바로 보여요.</li><li><strong>＋ 사진 추가</strong>에 옷장 캡처를 올리면 옷을 자동으로 찾아 줘요. 잘라 둔 옷 사진도 올릴 수 있어요.</li><li>합칠 옷을 <strong>순서대로</strong> 누르세요. 먼저 누른 옷이 바탕(뒤)이 되고, 다음 옷은 배경을 지워 앞에 겹쳐요.</li><li>옷을 끌어서 옮기고 두 손가락으로 크기를 바꾸세요. 남은 숫자·배지는 🧽 지우개로 지울 수 있어요.</li><li><strong>↗ 사진 저장</strong>으로 저장하거나 <strong>📝 대필판에 넣기</strong>로 대필판 옷 목록에 바로 넣으세요.</li></ol></section>
    <section><h3>6. 🏛️ 전시관과 작품 관리</h3><ol><li>대필판 JPG 저장 시 작품이 <strong>전시관에 자동 등록·공개</strong>될 수 있어요. 저장 전 공개될 내용과 사진을 확인하세요.</li><li><strong>전시관</strong>에서 전체 공개 작품을 확인하거나 <strong>내 작품</strong>을 선택하세요.</li><li>필요하면 본인이 등록한 작품을 찾아 삭제할 수 있어요. 이용 권한·기간에 따라 접근이 제한될 수 있어요.</li></ol></section>
    <section><h3>7. 📥 저장과 문제 해결</h3><ul><li>기기에 공유·저장 창이 뜨면 사진 또는 파일 앱에 저장할 곳을 선택하세요. 브라우저에 따라 다운로드 방식이 달라질 수 있어요.</li><li>사진이 인식되지 않으면 잘린 결과가 아니라 <strong>원본 스크린샷</strong>을 사용하고, 해당 기능을 다시 확인하세요.</li><li>장식이 잘렸거나 검은 잔배경이 남으면 보정 기능을 사용하고 저장 전에 PNG를 확대해서 확인하세요.</li><li>프로그램 변경 사항은 <strong>ℹ 제작자 → 업데이트 내역</strong>에서 확인할 수 있어요.</li></ul></section>
    <section><h3>8. 💾 새 기능: 작업 저장·프리셋·일괄 추출</h3><ol><li><strong>작업 이어하기:</strong> 대필판의 '현재 작업 임시 저장' 또는 킬로그 사진함의 '지금 저장'을 누르세요. 자동 저장도 작동하며, 다시 접속할 때 '이전 작업 이어하기'로 원본과 설정을 불러올 수 있어요. 이 기기의 브라우저 데이터를 삭제하면 사라질 수 있어요.</li><li><strong>실행 취소·다시 실행:</strong> 킬로그의 '자동 추출' 창에서 이전 작업을 확인하세요.</li><li><strong>개인별 설정:</strong> 대필판 아래에 설정 이름을 쓰고 '내 설정 추가'를 누른 뒤, 목록에서 불러오거나 삭제하세요. Firebase 규칙이 없으면 기기 내부에만 임시 저장돼요.</li><li><strong>일괄 추출:</strong> 옷·총은 '사진함 자동 추출', 킬로그는 '현재 사진함 일괄 추출'을 누르세요. 인식 실패 사진은 직접 확인하세요.</li><li><strong>오류 신고:</strong> 로그인 후 화면 오른쪽 아래의 '오류 신고'를 누르세요. 사진 첨부는 선택사항이며 동의한 경우에만 전송합니다.</li></ol></section>
@@ -4887,6 +4890,10 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
 
  <button id="btn-board" onclick="switchTab('board')">
   📝 대필판
+ </button>
+
+ <button id="btn-setmerge" onclick="switchTab('setmerge')">
+  🧩 세트 합치기
  </button>
 
  <button id="btn-gallery" onclick="switchTab('gallery')">🏛️ 전시관</button>
@@ -5136,6 +5143,60 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
 </section>
 
 
+<!-- v13.5.8 총: 위/아래/왼쪽/오른쪽 테두리 각각 조절 (0 = 예전과 같은 기본 자르기) -->
+<section id="g_trimPanel" style="margin:12px 0;padding:14px;border-radius:15px;border:1px solid #354563;background:#151e31;color:#e5eeff">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+  <strong style="font-size:15px">✂ 총 테두리 자르기 · 방향별 조절</strong>
+  <button id="g_trimReset" type="button" style="background:#263a58;color:#e5eeff;border:1px solid #5873a0;border-radius:8px;padding:8px 12px;min-height:36px;font-size:12px">기본으로</button>
+ </div>
+ <p style="font-size:12px;line-height:1.6;color:#bfd0ec;margin:8px 0 12px"><b>0</b>이면 테두리 없이 기본으로 잘라요. <b>+</b>는 더 자르고, <b>−</b>는 덜 잘라요. 바꾼 값은 자동 저장돼요.</p>
+ <div id="g_trimGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+  <div style="min-width:0;border:1px solid #354866;background:#1a2740;padding:10px;border-radius:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px"><label for="g_trimTop" style="font-weight:750;font-size:13px">위쪽</label><output id="g_trimTopValue" style="font-size:13px;color:#a4c7ff;font-weight:800">기본</output></div>
+   <input id="g_trimTop" type="range" min="-12" max="20" step="1" value="0" style="width:100%;accent-color:#86b3ff;touch-action:pan-y" aria-label="총 위쪽 테두리 자르기">
+   <div style="display:flex;gap:6px;align-items:center;margin-top:9px">
+    <button type="button" data-gtrim-side="Top" data-delta="-1" aria-label="총 위쪽 1픽셀 덜 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">−</button>
+    <input id="g_trimTopNumber" type="number" inputmode="numeric" min="-12" max="20" step="1" value="0" aria-label="총 위쪽 픽셀 입력" style="min-width:0;width:100%;height:37px;text-align:center;background:#111b30;color:#e8f2ff;border:1px solid #637ba4;border-radius:8px;font-size:15px">
+    <button type="button" data-gtrim-side="Top" data-delta="1" aria-label="총 위쪽 1픽셀 더 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">+</button>
+   </div>
+  </div>
+  <div style="min-width:0;border:1px solid #354866;background:#1a2740;padding:10px;border-radius:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px"><label for="g_trimBottom" style="font-weight:750;font-size:13px">아래쪽</label><output id="g_trimBottomValue" style="font-size:13px;color:#a4c7ff;font-weight:800">기본</output></div>
+   <input id="g_trimBottom" type="range" min="-12" max="20" step="1" value="0" style="width:100%;accent-color:#86b3ff;touch-action:pan-y" aria-label="총 아래쪽 테두리 자르기">
+   <div style="display:flex;gap:6px;align-items:center;margin-top:9px">
+    <button type="button" data-gtrim-side="Bottom" data-delta="-1" aria-label="총 아래쪽 1픽셀 덜 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">−</button>
+    <input id="g_trimBottomNumber" type="number" inputmode="numeric" min="-12" max="20" step="1" value="0" aria-label="총 아래쪽 픽셀 입력" style="min-width:0;width:100%;height:37px;text-align:center;background:#111b30;color:#e8f2ff;border:1px solid #637ba4;border-radius:8px;font-size:15px">
+    <button type="button" data-gtrim-side="Bottom" data-delta="1" aria-label="총 아래쪽 1픽셀 더 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">+</button>
+   </div>
+  </div>
+  <div style="min-width:0;border:1px solid #354866;background:#1a2740;padding:10px;border-radius:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px"><label for="g_trimLeft" style="font-weight:750;font-size:13px">왼쪽</label><output id="g_trimLeftValue" style="font-size:13px;color:#a4c7ff;font-weight:800">기본</output></div>
+   <input id="g_trimLeft" type="range" min="-12" max="20" step="1" value="0" style="width:100%;accent-color:#86b3ff;touch-action:pan-y" aria-label="총 왼쪽 테두리 자르기">
+   <div style="display:flex;gap:6px;align-items:center;margin-top:9px">
+    <button type="button" data-gtrim-side="Left" data-delta="-1" aria-label="총 왼쪽 1픽셀 덜 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">−</button>
+    <input id="g_trimLeftNumber" type="number" inputmode="numeric" min="-12" max="20" step="1" value="0" aria-label="총 왼쪽 픽셀 입력" style="min-width:0;width:100%;height:37px;text-align:center;background:#111b30;color:#e8f2ff;border:1px solid #637ba4;border-radius:8px;font-size:15px">
+    <button type="button" data-gtrim-side="Left" data-delta="1" aria-label="총 왼쪽 1픽셀 더 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">+</button>
+   </div>
+  </div>
+  <div style="min-width:0;border:1px solid #354866;background:#1a2740;padding:10px;border-radius:10px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:10px"><label for="g_trimRight" style="font-weight:750;font-size:13px">오른쪽</label><output id="g_trimRightValue" style="font-size:13px;color:#a4c7ff;font-weight:800">기본</output></div>
+   <input id="g_trimRight" type="range" min="-12" max="20" step="1" value="0" style="width:100%;accent-color:#86b3ff;touch-action:pan-y" aria-label="총 오른쪽 테두리 자르기">
+   <div style="display:flex;gap:6px;align-items:center;margin-top:9px">
+    <button type="button" data-gtrim-side="Right" data-delta="-1" aria-label="총 오른쪽 1픽셀 덜 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">−</button>
+    <input id="g_trimRightNumber" type="number" inputmode="numeric" min="-12" max="20" step="1" value="0" aria-label="총 오른쪽 픽셀 입력" style="min-width:0;width:100%;height:37px;text-align:center;background:#111b30;color:#e8f2ff;border:1px solid #637ba4;border-radius:8px;font-size:15px">
+    <button type="button" data-gtrim-side="Right" data-delta="1" aria-label="총 오른쪽 1픽셀 더 자르기" style="min-width:39px;min-height:37px;font-size:20px;color:white;background:#344766;border:1px solid #5e769e;border-radius:8px">+</button>
+   </div>
+  </div>
+ </div>
+ <button id="g_trimApply" type="button" style="width:100%;min-height:48px;margin-top:13px;border:1px solid #96bbff;border-radius:11px;background:#4779c9;color:#fff;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 2px 9px rgba(60,114,215,.18)">🔄 잘라내기 새로 적용</button>
+ <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px">
+  <canvas id="g_trimPreview" width="200" height="100" style="width:150px;max-height:96px;object-fit:contain;background:#101722;border:1px solid #52698c;border-radius:5px"></canvas>
+  <div style="flex:1;min-width:135px;font-size:12px;line-height:1.55;color:#bfd0ec">실제 저장 범위 미리보기<br><strong id="g_trimSize" style="color:#b1d1ff">사진 선택 전</strong></div>
+ </div>
+ <div id="g_trimSaveStatus" role="status" aria-live="polite" style="font-size:12px;color:#9ec9ac;margin-top:12px;line-height:1.5"> </div>
+</section>
+
+
 <div class="status-row">
 
  <div class="status">
@@ -5242,47 +5303,6 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
   <div class="kl8-toolbar"><button type="button" id="b_killModalFile" class="kl8-btn">📁 킬로그 이미지 파일에서 불러오기</button><button type="button" id="b_killModalGo" class="kl8-btn">킬로그 커팅으로 이동</button></div>
  </div>
 </div>
-<div class="kl8-modal" id="sna-sm" role="dialog" aria-modal="true" aria-labelledby="sna-sm-title" hidden>
- <div class="kl8-editorbox sna-sm-box">
-  <div class="kl8-toolbar kl8-between"><h2 id="sna-sm-title">🧩 세트 합치기</h2><button type="button" id="sna-sm-close" class="kl8-btn">닫기 ✕</button></div>
-  <p class="kl8-hint sna-sm-tip">합칠 옷을 <b>순서대로</b> 누르세요. <b>먼저 누른 옷</b>이 바탕(뒤), 다음 옷은 배경을 지워 앞에 겹쳐요.</p>
-  <div id="sna-sm-pick" class="sna-sm-pick" aria-label="합칠 옷 고르기"></div>
-  <div class="sna-sm-stage"><canvas id="sna-sm-canvas" hidden aria-label="합친 모습 미리보기. 옷을 끌어서 옮길 수 있어요"></canvas><div id="sna-sm-empty" class="sna-sm-empty">옷을 2장 이상 고르면<br>여기에 합친 모습이 보여요.</div></div>
-  <div id="sna-sm-ctl" class="sna-sm-ctl" hidden>
-   <div class="sna-sm-row"><label for="sna-sm-size">고른 옷 크기</label><input id="sna-sm-size" type="range" min="30" max="120" step="1" value="85"><output id="sna-sm-sizeV" for="sna-sm-size">85%</output></div>
-   <div class="kl8-toolbar"><button type="button" id="sna-sm-front" class="kl8-btn">⇅ 앞뒤 바꾸기</button><button type="button" id="sna-sm-erase" class="kl8-btn">🧽 지우개</button><button type="button" id="sna-sm-reset" class="kl8-btn">↺ 처음대로</button></div>
-   <div id="sna-sm-brush" class="sna-sm-row sna-sm-brush" hidden><button type="button" data-mode="erase" class="kl8-btn">지우기</button><button type="button" data-mode="restore" class="kl8-btn">되살리기</button><label for="sna-sm-bsize">붓</label><input id="sna-sm-bsize" type="range" min="3" max="30" step="1" value="10"><button type="button" id="sna-sm-undo" class="kl8-btn" disabled>↶</button></div>
-  </div>
-  <p id="sna-sm-status" class="kl8-status" role="status" aria-live="polite"></p>
-  <div class="kl8-toolbar sna-sm-foot"><button type="button" id="sna-sm-save" class="kl8-btn" disabled>↗ 사진만 저장</button><button type="button" id="sna-sm-apply" class="kl8-btn kl8-primary" disabled>✓ 합쳐서 대필판에 넣기</button></div>
-  <input id="sna-sm-file" type="file" accept="image/*" multiple hidden>
- </div>
-</div>
-<div id="sna-sm-toast" role="status" aria-live="polite" hidden></div>
-<style id="sna-sm-style">
-.sna-sm-box{width:min(100%,520px)}
-.sna-sm-tip{font-size:13px;line-height:1.6;color:#c9d9f2;margin:4px 2px 10px}
-.sna-sm-pick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
-.sna-sm-thumb{position:relative;flex:0 0 auto;width:74px;height:84px;border-radius:12px;border:2px solid #3d5477;background:#0e1828;padding:3px;cursor:pointer;touch-action:manipulation}
-.sna-sm-thumb img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
-.sna-sm-thumb.on{border-color:#91b4ff;box-shadow:0 0 0 2px #91b4ff55}
-.sna-sm-no{position:absolute;right:3px;top:3px;min-width:22px;padding:1px 5px;border-radius:9px;background:#91b4ff;color:#0b1930;font-size:12px;font-weight:900;line-height:18px}
-.sna-sm-add{color:#cfe0ff;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed}
-.sna-sm-add small{font-size:11px;font-weight:700;margin-top:2px}
-.sna-sm-stage{display:flex;justify-content:center;align-items:center;min-height:150px;background:#0b1422;border:1px solid #33496b;border-radius:14px;padding:8px}
-#sna-sm-canvas{display:block;max-width:100%;border-radius:8px;touch-action:none;cursor:grab}
-#sna-sm-canvas[hidden]{display:none}
-.sna-sm-empty{color:#9fb3d4;font-size:13px;text-align:center;line-height:1.6;padding:20px}
-.sna-sm-row{display:flex;align-items:center;gap:9px;margin:10px 2px 2px;font-size:13px;font-weight:800;color:#dbe7fb}
-.sna-sm-row input[type=range]{flex:1;min-width:60px;accent-color:#91b4ff;touch-action:pan-y}
-.sna-sm-row output{min-width:44px;text-align:right;color:#a9c7ff}
-.sna-sm-row[hidden],.sna-sm-ctl[hidden],.sna-sm-empty[hidden]{display:none!important}
-.sna-sm-brush .kl8-btn{min-height:38px;padding:7px 11px}
-#sna-sm-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:10000020;background:#1f3a2c;border:1px solid #5fae84;color:#e9fff1;border-radius:12px;padding:11px 15px;font:700 13px system-ui;line-height:1.5;box-shadow:0 10px 24px #0008;max-width:min(92vw,380px);text-align:center;transition:opacity .3s}
-#sna-sm-toast[hidden]{display:none}
-.sna-sm-foot{justify-content:flex-end}
-.sna-sm-foot .kl8-primary{flex:1;min-width:190px}
-</style>
 
 
 <div id="merge-tab" class="tab-pane">
@@ -5379,6 +5399,74 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
 <!-- =====================================================
      대필판 - 옷/총기 이미지와 문구를 조합한 거래판 제작
 ===================================================== -->
+<div id="setmerge-tab" class="tab-pane">
+<div class="sm-app">
+ <header class="sm-head">
+  <h1>🧩 세트 합치기</h1>
+  <p>상의·하의처럼 따로 나온 세트 옷을 배경을 지워 <b>한 장으로</b> 합쳐요.</p>
+ </header>
+ <section class="sm-sec">
+  <h2>1. 합칠 옷 고르기</h2>
+  <p class="sm-tip">합칠 옷을 <b>순서대로</b> 누르세요. <b>먼저 누른 옷</b>이 바탕(뒤)이 되고, 다음 옷은 배경을 지워 앞에 겹쳐요.</p>
+  <div id="sna-sm-pick" class="sna-sm-pick" aria-label="합칠 옷 고르기"></div>
+  <p class="sm-note">＋에 <b>옷장 캡처</b>를 올리면 옷을 자동으로 찾아 줘요. 잘라 둔 옷 사진을 올려도 돼요. 👕 옷 추출 결과도 여기에 바로 나와요.</p>
+ </section>
+ <section class="sm-sec" id="sna-sm-result">
+  <h2>2. 합친 모습</h2>
+  <div class="sna-sm-stage"><canvas id="sna-sm-canvas" hidden aria-label="합친 모습 미리보기. 옷을 끌어서 옮길 수 있어요"></canvas><div id="sna-sm-empty" class="sna-sm-empty">위에서 옷을 2장 이상 고르면<br>여기에 합친 모습이 보여요.</div></div>
+  <div id="sna-sm-ctl" class="sna-sm-ctl" hidden>
+   <div class="sna-sm-row"><label for="sna-sm-size">고른 옷 크기</label><input id="sna-sm-size" type="range" min="30" max="120" step="1" value="85"><output id="sna-sm-sizeV" for="sna-sm-size">85%</output></div>
+   <div class="sm-bar"><button type="button" id="sna-sm-front" class="sm-btn">⇅ 앞뒤 바꾸기</button><button type="button" id="sna-sm-erase" class="sm-btn">🧽 지우개</button><button type="button" id="sna-sm-reset" class="sm-btn">↺ 처음대로</button></div>
+   <div id="sna-sm-brush" class="sna-sm-row sna-sm-brush" hidden><button type="button" data-mode="erase" class="sm-btn">지우기</button><button type="button" data-mode="restore" class="sm-btn">되살리기</button><label for="sna-sm-bsize">붓</label><input id="sna-sm-bsize" type="range" min="3" max="30" step="1" value="10"><button type="button" id="sna-sm-undo" class="sm-btn" disabled>↶</button></div>
+  </div>
+  <p id="sna-sm-status" class="sm-status" role="status" aria-live="polite"></p>
+  <div class="sm-bar sna-sm-foot"><button type="button" id="sna-sm-save" class="sm-btn sm-primary" disabled>↗ 사진 저장</button><button type="button" id="sna-sm-apply" class="sm-btn" disabled>📝 대필판에 넣기</button></div>
+  <input id="sna-sm-file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+ </section>
+</div>
+</div>
+<div id="sna-sm-toast" role="status" aria-live="polite" hidden></div>
+<style id="sna-sm-style">
+/* v13.5.7 기능 버튼이 7개라 전시관 옆 빈칸에 더보기를 붙여요 */
+.global-tabs > #btn-gallery + #sna-menu-more.sna-more-toggle{grid-column:span 2!important}
+#setmerge-tab{color:#f3f7ff}
+#setmerge-tab .sm-app{width:min(100%,760px);margin:auto;padding:18px 14px 90px}
+#setmerge-tab .sm-head h1{font-size:22px;margin:4px 2px 4px}
+#setmerge-tab .sm-head p{font-size:13px;line-height:1.6;color:#b9c9e2;margin:0 2px}
+#setmerge-tab .sm-sec{background:#1b2537;border:1px solid #354157;border-radius:20px;padding:16px;margin:14px 0}
+#setmerge-tab .sm-sec h2{font-size:17px;margin:0 0 6px}
+#setmerge-tab .sm-tip{font-size:13px;line-height:1.6;color:#c9d9f2;margin:0 2px 10px}
+#setmerge-tab .sm-note{font-size:12px;line-height:1.6;color:#9fb3d4;margin:10px 2px 0}
+#setmerge-tab .sm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+#setmerge-tab .sm-btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;min-height:44px;padding:9px 14px;border:1px solid #435b80;color:#eff5ff;background:#273a56;font-size:13px;font-weight:850;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+#setmerge-tab .sm-btn:disabled{opacity:.45;cursor:not-allowed}
+#setmerge-tab .sm-btn[hidden]{display:none}
+#setmerge-tab .sm-primary,#setmerge-tab .sm-btn.on{background:#91b4ff;color:#0b1930;border-color:#aac8ff}
+#setmerge-tab .sm-status{color:#afc8e9;font-size:12.5px;line-height:1.65;min-height:21px;margin:10px 2px 0;overflow-wrap:anywhere}
+.sna-sm-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;max-height:min(52vh,460px);overflow-y:auto;padding:2px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sna-sm-thumb{position:relative;aspect-ratio:7/8;border-radius:12px;border:2px solid #3d5477;background:#0e1828;padding:3px;cursor:pointer;touch-action:manipulation;min-width:0}
+.sna-sm-thumb img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
+.sna-sm-thumb.on{border-color:#91b4ff;box-shadow:0 0 0 2px #91b4ff55}
+.sna-sm-thumb.done:not(.on) img{opacity:.45}
+.sna-sm-done{position:absolute;left:3px;bottom:3px;padding:0 5px;border-radius:8px;background:#1f5c3d;color:#d9ffe9;font-size:11px;font-weight:900;line-height:17px}
+.sna-sm-no{position:absolute;right:3px;top:3px;min-width:22px;padding:1px 5px;border-radius:9px;background:#91b4ff;color:#0b1930;font-size:12px;font-weight:900;line-height:18px}
+.sna-sm-add{color:#cfe0ff;font-size:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;border-style:dashed;background:#132238}
+.sna-sm-add small{font-size:11px;font-weight:700;margin-top:2px;text-align:center;line-height:1.3}
+.sna-sm-stage{display:flex;justify-content:center;align-items:center;min-height:150px;background:#0b1422;border:1px solid #33496b;border-radius:14px;padding:8px}
+#sna-sm-canvas{display:block;max-width:100%;border-radius:8px;touch-action:none;cursor:grab}
+#sna-sm-canvas[hidden]{display:none}
+.sna-sm-empty{color:#9fb3d4;font-size:13px;text-align:center;line-height:1.6;padding:20px}
+.sna-sm-row{display:flex;align-items:center;gap:9px;margin:10px 2px 2px;font-size:13px;font-weight:800;color:#dbe7fb}
+.sna-sm-row input[type=range]{flex:1;min-width:60px;accent-color:#91b4ff;touch-action:pan-y}
+.sna-sm-row output{min-width:44px;text-align:right;color:#a9c7ff}
+.sna-sm-row[hidden],.sna-sm-ctl[hidden],.sna-sm-empty[hidden]{display:none!important}
+#setmerge-tab .sna-sm-brush .sm-btn{min-height:38px;padding:7px 11px}
+#setmerge-tab .sna-sm-foot .sm-btn{flex:1;min-width:140px;min-height:50px;font-size:14px}
+#sna-sm-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);z-index:10000020;background:#1f3a2c;border:1px solid #5fae84;color:#e9fff1;border-radius:12px;padding:11px 15px;font:700 13px system-ui;line-height:1.5;box-shadow:0 10px 24px #0008;max-width:min(92vw,380px);text-align:center;transition:opacity .3s}
+#sna-sm-toast[hidden]{display:none}
+@media(max-width:570px){#setmerge-tab .sm-app{padding:12px 10px 90px}#setmerge-tab .sm-sec{padding:12px;border-radius:16px}.sna-sm-pick{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}#setmerge-tab .sm-btn{font-size:12px;padding:9px 11px}}
+</style>
+
 <div id="gallery-tab" class="tab-pane">
  <div class="member-panel"><h2>🏛️ 대필 전시관</h2><p>대필판을 JPG로 저장하면 전시관에 자동으로 공개됩니다. 다른 회원도 작품 이미지와 작성자 닉네임을 볼 수 있어요. 등록한 작품은 내 작품에서 삭제할 수 있습니다.</p>
  <div class="member-controls"><button class="member-btn primary" id="gallery-refresh" type="button">전시관 새로고침</button><button class="member-btn" id="gallery-my" type="button">내 작품</button><button class="member-btn" id="gallery-public" type="button">전체 공개 작품</button></div>
@@ -5540,8 +5628,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
     <div>③ 또는 <b>미리보기</b>에서 <b>사진 위치·크기 조절을 끈 뒤</b> 옷끼리/총기끼리 사진 두 장을 차례로 터치하세요.</div>
     <div style="font-size:12px;color:#afc9e3;margin-top:6px">옷과 총기는 각각 따로 순서를 변경합니다. ‘위·아래’ 버튼과 ‘몇 번 위치로 이동’도 사용할 수 있어요.</div>
    </div>
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px"><h3 style="margin:0;font-size:15px">👕 옷 목록 · 터치해서 순서 변경</h3><button type="button" id="b_setMergeOpen" class="board-btn" style="min-height:40px">🧩 세트 합치기</button></div>
-   <p class="board-counter" style="margin:6px 0 8px;line-height:1.6">상의·하의처럼 따로 나온 세트 옷을 <b>한 장으로 합쳐</b> 한 칸에 넣어요.</p>
+   <h3 style="margin-top:16px;font-size:15px">👕 옷 목록 · 터치해서 순서 변경</h3>
    <div id="b_clothesItems" class="board-items"></div>
    <h3 style="margin-top:18px;font-size:15px">🔫 총기·차량 목록 · 터치해서 순서 변경</h3>
    <div id="b_gunItems" class="board-items"></div>
@@ -5611,10 +5698,10 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
     
    </div>
    <div class="board-row">
-    <div class="board-field"><label for="b_nameSize">옷 이름 글자 크기</label><input id="b_nameSize" type="number" min="8" max="56" value="28"></div>
-    <div class="board-field"><label for="b_clothLevelSize">옷 레벨 글자 크기</label><input id="b_clothLevelSize" type="number" min="8" max="100" value="40"></div>
-    <div class="board-field"><label for="b_gunNameSize">총기 이름 글자 크기</label><input id="b_gunNameSize" type="number" min="8" max="80" value="32"></div>
-    <div class="board-field"><label for="b_levelSize">총기 레벨 글자 크기</label><input id="b_levelSize" type="number" min="8" max="100" value="60"></div>
+    <div class="board-field"><label for="b_nameSize">옷 이름 글자 크기</label><input id="b_nameSize" type="number" min="8" max="160" value="28"></div>
+    <div class="board-field"><label for="b_clothLevelSize">옷 레벨 글자 크기</label><input id="b_clothLevelSize" type="number" min="8" max="180" value="40"></div>
+    <div class="board-field"><label for="b_gunNameSize">총기 이름 글자 크기</label><input id="b_gunNameSize" type="number" min="8" max="160" value="32"></div>
+    <div class="board-field"><label for="b_levelSize">총기 레벨 글자 크기</label><input id="b_levelSize" type="number" min="8" max="180" value="60"></div>
    </div>
    
    <div class="board-row">
@@ -5756,8 +5843,8 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  if(!silent)window.uiAlert?.('현재 회원 등급에서는 이 기능을 이용할 수 없습니다. 내 이용 정보에서 등급을 확인하세요.');
  return;
  }
- if(!silent && window.logActivity)window.logActivity("기능 열기",{feature:({clothes:"옷 추출",guns:"총기 카드 자르기",merge:"이미지 합치기",kill:"킬로그 커팅",board:"대필판 만들기"})[tabId]||tabId});
- ["clothes","guns","kill","merge","board","gallery","reviews","chat"].forEach(id=>{
+ if(!silent && window.logActivity)window.logActivity("기능 열기",{feature:({clothes:"옷 추출",guns:"총기 카드 자르기",merge:"이미지 합치기",kill:"킬로그 커팅",board:"대필판 만들기",setmerge:"세트 합치기"})[tabId]||tabId});
+ ["clothes","guns","kill","merge","board","setmerge","gallery","reviews","chat"].forEach(id=>{
  document.getElementById("btn-"+id).classList.remove("active");
  document.getElementById(id+"-tab").classList.remove("active");
  });
@@ -7230,6 +7317,61 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const BOTTOM_TRIM_RATIO=.030;
  const LEFT_TRIM_RATIO=.010;
  const RIGHT_TRIM_RATIO=.010;
+ /* v13.5.8 총 테두리 자르기. 격자로 찾은 총 카드(grid2)는 v13.5.2 때처럼 테두리만큼 기본으로 잘라 내고
+    (카드 크기에 비례: 왼·오 0.8%, 위 1.1%, 아래 3.2%), 사용자가 위·아래·왼쪽·오른쪽을 픽셀 단위로 더(+)/덜(−) 자를 수 있음 */
+ const gunTrimIds=['Top','Bottom','Left','Right'],gunTrimKey='sna-gun-trim-v1';
+ const gunTrimControl={};for(const k of gunTrimIds)gunTrimControl[k]=document.getElementById('g_trim'+k);
+ const gunTrimStatus=document.getElementById('g_trimSaveStatus');
+ function gunTrimNumber(k){return Number(gunTrimControl[k]?.value)||0;}
+ function clampGunTrim(k,v){const el=gunTrimControl[k];if(!el)return 0;return Math.max(Number(el.min),Math.min(Number(el.max),Math.round(Number(v)||0)));}
+ function gunBaseTrim(card){
+ if(!card||card.source!=='grid2')return {Left:0,Right:0,Top:0,Bottom:0};
+ const w=Number(card.width)||0,h=Number(card.height)||0;
+ return {Left:Math.round(w*.008),Right:Math.round(w*.008),Top:Math.round(h*.011),Bottom:Math.round(h*.032)};
+ }
+ function gunCropRect(card){
+ const b=gunBaseTrim(card);
+ const L=b.Left+gunTrimNumber('Left'),R=b.Right+gunTrimNumber('Right'),T=b.Top+gunTrimNumber('Top'),Bm=b.Bottom+gunTrimNumber('Bottom');
+ return {x:Math.round(card.x)+L,y:Math.round(card.y)+T,width:Math.max(8,Math.round(card.width)-L-R),height:Math.max(8,Math.round(card.height)-T-Bm)};
+ }
+ function saveGunTrim(){
+ try{const d={version:1};for(const k of gunTrimIds)d[k]=clampGunTrim(k,gunTrimNumber(k));localStorage.setItem(gunTrimKey,JSON.stringify(d));
+ if(gunTrimStatus){gunTrimStatus.textContent='✓ 저장됨';gunTrimStatus.style.color='#9ed9b0';}return true;}
+ catch(_){if(gunTrimStatus){gunTrimStatus.textContent='설정을 저장하지 못했어요. 시크릿 모드인지 확인해 주세요.';gunTrimStatus.style.color='#ffba87';}return false;}
+ }
+ function restoreGunTrim(){
+ let d=null;try{d=JSON.parse(localStorage.getItem(gunTrimKey)||'null');}catch(_){}
+ for(const k of gunTrimIds){if(!gunTrimControl[k])continue;const v=d&&d.version===1&&Number.isFinite(d[k])?d[k]:0;gunTrimControl[k].value=String(clampGunTrim(k,v));}
+ }
+ function showGunTrimValues(){
+ for(const k of gunTrimIds){const n=gunTrimNumber(k),out=document.getElementById('g_trim'+k+'Value'),num=document.getElementById('g_trim'+k+'Number');
+ if(out)out.textContent=n===0?'기본':(n>0?'+':'')+n+'px';if(num&&document.activeElement!==num)num.value=String(n);}
+ }
+ function drawGunTrimPreview(){
+ const canvas=document.getElementById('g_trimPreview'),label=document.getElementById('g_trimSize');if(!canvas||!label)return;
+ const ctx=canvas.getContext('2d'),photo=photos[currentIndex],card=selectedCards[0]||cards.find(c=>!c.partial)||cards[0];
+ if(!photo||!card){ctx.clearRect(0,0,canvas.width,canvas.height);label.textContent='사진 선택 전';return;}
+ const r=gunCropRect(card);canvas.width=r.width;canvas.height=r.height;ctx.clearRect(0,0,r.width,r.height);
+ ctx.drawImage(photo.image,r.x,r.y,r.width,r.height,0,0,r.width,r.height);
+ label.textContent=r.width+'×'+r.height+'px';
+ }
+ function setGunTrim(k,v){if(!gunTrimControl[k])return;gunTrimControl[k].value=String(clampGunTrim(k,v));showGunTrimValues();drawGunTrimPreview();saveGunTrim();}
+ for(const k of gunTrimIds){
+ gunTrimControl[k]?.addEventListener('input',()=>setGunTrim(k,gunTrimControl[k].value));
+ const num=document.getElementById('g_trim'+k+'Number');
+ if(num){num.addEventListener('input',()=>{if(num.value!==''&&num.value!=='-')setGunTrim(k,num.value);});num.addEventListener('change',()=>{setGunTrim(k,num.value);num.value=gunTrimControl[k].value;});}
+ }
+ for(const b of document.querySelectorAll('[data-gtrim-side][data-delta]'))b.addEventListener('click',()=>{const k=b.getAttribute('data-gtrim-side');setGunTrim(k,gunTrimNumber(k)+Number(b.getAttribute('data-delta')));const num=document.getElementById('g_trim'+k+'Number');if(num)num.value=gunTrimControl[k].value;});
+ document.getElementById('g_trimReset')?.addEventListener('click',()=>{for(const k of gunTrimIds)if(gunTrimControl[k])gunTrimControl[k].value='0';showGunTrimValues();drawGunTrimPreview();saveGunTrim();});
+ document.getElementById('g_trimApply')?.addEventListener('click',()=>{
+ const n=photos.reduce((sum,p)=>sum+(p?.selected?.length||0),0);
+ if(!n){drawGunTrimPreview();const m='먼저 사진에서 자를 카드를 선택해 주세요.';if(typeof window.uiAlert==='function')window.uiAlert(m);else alert(m);return;}
+ const btn=document.getElementById('g_trimApply');btn.disabled=true;btn.textContent='🔄 새로 적용 중…';
+ try{window.g_extractSelected();drawGunTrimPreview();if(gunTrimStatus){gunTrimStatus.textContent='✓ '+n+'개 카드에 새 설정 적용 완료';gunTrimStatus.style.color='#9ed9b0';}}
+ catch(err){console.error('총 자르기 다시 적용 실패:',err);if(gunTrimStatus){gunTrimStatus.textContent='다시 적용에 실패했어요.';gunTrimStatus.style.color='#ffba87';}}
+ finally{btn.disabled=false;btn.textContent='🔄 잘라내기 새로 적용';}
+ });
+ restoreGunTrim();showGunTrimValues();
  document.getElementById("g_uploadLabel")
  .addEventListener("click",()=>fileInput.click());
  fileInput.addEventListener("change",event=>{
@@ -7668,6 +7810,7 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  drawSelections();
  });
  function drawSelections(){
+ try{queueMicrotask(()=>drawGunTrimPreview());}catch(_){}
  selectionCtx.clearRect(
  0,
  0,
@@ -7754,14 +7897,15 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const card=item.card;
  const img=item.photo.image;
  const cropCanvas=document.createElement("canvas");
- const cropW=finalGunWidth(card);
- const cropH=finalGunHeight(card);
+ const gRect=gunCropRect(card);
+ const cropW=gRect.width;
+ const cropH=gRect.height;
  cropCanvas.width=cropW;
  cropCanvas.height=cropH;
  cropCanvas.getContext("2d").drawImage(
  img,
- Math.round(card.x),
- Math.round(card.y),
+ gRect.x,
+ gRect.y,
  cropW,
  cropH,
  0,
@@ -9212,18 +9356,19 @@ window.SnaChatRead={start:crStart,stop:crStop,observe:crObserve};if(chatState.op
  const itemName=String(item.name||"").trim();
  const level=String(item.level||"").trim();
  const isGun=!!options.gunNames;
- const nameSize=isGun?Math.max(8,Math.min(80,Number($("b_gunNameSize").value)||32)):Math.max(8,Math.min(56,Number($("b_nameSize").value)||28));
- const levelSize=isGun?Math.max(8,Math.min(100,Number($("b_levelSize").value)||60)):Math.max(8,Math.min(100,Number($("b_clothLevelSize").value)||40));
+ const nameSize=isGun?Math.max(8,Math.min(160,Number($("b_gunNameSize").value)||32)):Math.max(8,Math.min(160,Number($("b_nameSize").value)||28));
+ const levelSize=isGun?Math.max(8,Math.min(180,Number($("b_levelSize").value)||60)):Math.max(8,Math.min(180,Number($("b_clothLevelSize").value)||40));
  const offsetX=Number($(isGun?"b_gunNameX":"b_clothNameX")?.value)||0;
  const offsetY=Number($(isGun?"b_gunNameY":"b_clothNameY")?.value)||0;
  const baseLabelX=x0+Math.max(13,tileW*.065);
  const labelX=baseLabelX+offsetX;
  const labelBottom=kOn&&killOpt.pos==='bottom'?y0+tileH-bandH:y0+tileH;
- const nameY=labelBottom-(level?42:28)+offsetY;
  const levelOffsetX=isGun?(Number($("b_gunLevelX")?.value)||0):offsetX;
  const levelOffsetY=isGun?(Number($("b_gunLevelY")?.value)||0):offsetY;
  const levelX=baseLabelX+levelOffsetX;
  const levelY=labelBottom-Math.max(24,levelSize*.55)+levelOffsetY;
+ /* v13.5.6: 이름과 레벨이 둘 다 있으면 이름을 레벨 글자 바로 위에 (글자가 커져도 겹치지 않게) */
+ const nameY=level?Math.min(labelBottom-42+offsetY,labelBottom-Math.max(24,levelSize*.55)+offsetY-levelSize*.74-nameSize*.12):labelBottom-28+offsetY;
  const f=transform,cx=x+w/2;
  const tx=v=>cx+(v-cx)*f.sx+f.dx,ty=v=>top+(v-top)*f.sy+f.dy;
  const bounds={x:tx(x0),y:ty(y0),w:tileW*f.sx,h:tileH*f.sy};
@@ -10362,18 +10507,39 @@ root.SnaSetEngine={analyze,bgCanvas,evalBg};
 })(window);
 </script>
 <script id="sna-set-merge" type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
-/* SnaSetMerge v13.5.5 — 대필판 옷 목록에서 세트(상의·하의 등)를 골라 한 장으로 합치기.
+/* SnaSetMerge v13.5.7 — 「🧩 세트 합치기」 탭: 세트(상의·하의 등)를 골라 한 장으로 합치기.
+   옷 고르기 목록 = 👕 옷 추출 결과 + 이 탭에서 올린 사진(옷장 캡처는 옷 추출 엔진으로 자동으로 잘라서 넣음).
    첫 번째로 고른 사진이 바탕(크기 그대로, 뒤쪽), 나머지는 배경을 지워 앞에 겹칩니다. 결과 크기 = 첫 사진 크기(키우지 않음). */
 (function(){
 'use strict';
 const E=window.SnaSetEngine,$=id=>document.getElementById(id);
-const modal=$('sna-sm');if(!E||!modal)return;
+const pane=$('setmerge-tab');if(!E||!pane)return;
 const canvas=$('sna-sm-canvas'),ctx=canvas.getContext('2d'),pick=$('sna-sm-pick'),empty=$('sna-sm-empty'),ctl=$('sna-sm-ctl'),
  size=$('sna-sm-size'),sizeV=$('sna-sm-sizeV'),status=$('sna-sm-status'),applyBtn=$('sna-sm-apply'),saveBtn=$('sna-sm-save'),
  eraseBtn=$('sna-sm-erase'),brushRow=$('sna-sm-brush'),bsize=$('sna-sm-bsize'),undoBtn=$('sna-sm-undo'),fileIn=$('sna-sm-file');
 const cache=new Map(); /* id → Promise<analysis> */
-let items=[],order=[],pieces=new Map(),zorder=[],sel=null,W=0,H=0,bgCan=null,brush=null,busy=0,strokes=[],token=0;
+let items=[],uploads=[],order=[],finished=false,pieces=new Map(),zorder=[],sel=null,W=0,H=0,bgCan=null,brush=null,busy=0,strokes=[],token=0;
 const say=t=>{status.textContent=t||'';};
+const done=new Set(),srcIds=new Map();let seq=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const boardOk=()=>!!window.SnaBoard?.addClothesFiles&&window.canUseFeature?.('board')!==false;
+/* 👕 옷 추출 결과(잘린 옷 사진)를 그대로 가져와요 */
+function scanExtracted(){
+ const out=[],live=new Set();
+ document.querySelectorAll('#c_results .card > img').forEach((im,i)=>{const src=im.getAttribute('src')||'';if(!src)return;
+  let id=srcIds.get(src);if(!id){id='x'+(++seq);srcIds.set(src,id);}live.add(src);out.push({id,url:src,name:'옷 '+(i+1)});});
+ for(const k of [...srcIds.keys()])if(!live.has(k))srcIds.delete(k);
+ return out;
+}
+function refresh(){
+ items=[...scanExtracted(),...uploads];
+ const live=new Set(items.map(x=>x.id));
+ for(const k of [...cache.keys()])if(!live.has(k))cache.delete(k);
+ for(const k of [...done])if(!live.has(k))done.delete(k);
+ const before=order.length;order=order.filter(id=>live.has(id));
+ renderPick();
+ if(order.length!==before||order.some(id=>!pieces.has(id)))ensure();else draw();
+}
 
 function loadImg(url){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('사진을 불러오지 못했어요.'));i.src=url;});}
 function analyzeItem(it){
@@ -10444,36 +10610,43 @@ function fitCanvas(){
 }
 let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
  const ready=order.length>=2&&order.every(id=>pieces.has(id));
- canvas.hidden=!ready;empty.hidden=ready;ctl.hidden=!ready;applyBtn.disabled=!ready||busy>0;saveBtn.disabled=!ready||busy>0;
+ canvas.hidden=!ready;empty.hidden=ready;ctl.hidden=!ready;applyBtn.hidden=!boardOk();applyBtn.disabled=!ready||busy>0;saveBtn.disabled=!ready||busy>0;
  if(!ready)return;const f=fitCanvas();ctx.clearRect(0,0,canvas.width,canvas.height);compose(ctx,f,true);});}
 function syncCtl(){const p=pieces.get(sel);if(!p)return;const v=Math.round(p.s*100);size.value=String(v);sizeV.textContent=v+'%';
  undoBtn.disabled=!strokes.length;}
 /* ---- 고르기 목록 ---- */
 function renderPick(){
- pick.replaceChildren();
+ const keep=pick.scrollTop;pick.replaceChildren();
+ const add=document.createElement('button');add.type='button';add.className='sna-sm-thumb sna-sm-add';add.innerHTML='＋<small>사진 추가</small>';add.onclick=()=>{if(!busy)fileIn.click();};pick.append(add);
  items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='sna-sm-thumb';const at=order.indexOf(it.id);
   if(at>=0){b.classList.add('on');const n=document.createElement('span');n.className='sna-sm-no';n.textContent=at===0?'1 뒤':String(at+1);b.append(n);}
-  const im=document.createElement('img');im.src=it.url;im.alt=(it.name||'옷')+' 사진';b.prepend(im);
+  if(done.has(it.id)){b.classList.add('done');const d=document.createElement('span');d.className='sna-sm-done';d.textContent='✓';b.append(d);}
+  const im=document.createElement('img');im.src=it.url;im.alt=(it.name||'옷')+' 사진';im.decoding='async';b.prepend(im);
   b.setAttribute('aria-pressed',at>=0?'true':'false');b.onclick=()=>toggle(it.id);pick.append(b);});
- const add=document.createElement('button');add.type='button';add.className='sna-sm-thumb sna-sm-add';add.innerHTML='＋<small>사진 추가</small>';add.onclick=()=>fileIn.click();pick.append(add);
+ pick.scrollTop=keep;
 }
 async function toggle(id){
- const at=order.indexOf(id);
+ if(busy)return;
+ let at=order.indexOf(id);
+ if(finished){finished=false;if(at<0){order=[];pieces.clear();}} /* 저장한 뒤 새 옷을 누르면 새 세트로 시작 */
+ at=order.indexOf(id);
  if(at>=0)order.splice(at,1);else order.push(id);
  renderPick();await ensure();
 }
 async function ensure(){
- const my=++token;
+ const my=++token,wasReady=!canvas.hidden;
  const need=order.filter(id=>!pieces.has(id));
  if(need.length){busy++;say('옷 모양을 찾는 중…');draw();
   try{for(const id of need){const it=items.find(x=>x.id===id);if(!it)continue;const an=await analyzeItem(it);if(!pieces.has(id))pieces.set(id,makePiece(id,an));}}
   catch(e){say('⚠ '+(e.message||e));}
   finally{busy--;}
+  if(my===token&&order.some(id=>!pieces.has(id))){order=order.filter(id=>pieces.has(id));renderPick();}
  }
  if(my!==token)return;
  for(const id of [...pieces.keys()])if(!order.includes(id))pieces.delete(id);
  order=order.filter(id=>pieces.has(id));
- if(order.length>=2){resetAll();say(order.length===2?'옷을 끌어서 옮기고, 두 손가락으로 벌리면 크기가 바뀌어요.':'');}
+ if(order.length>=2){resetAll();say(order.length===2?'옷을 끌어서 옮기고, 두 손가락으로 벌리면 크기가 바뀌어요.':'');
+  if(!wasReady&&isOpen())setTimeout(()=>{const r=canvas.getBoundingClientRect();if(r.height&&(r.bottom>innerHeight||r.top<0))$('sna-sm-result')?.scrollIntoView({behavior:'smooth',block:'start'});},60);}
  else {sel=null;say(order.length===1?'함께 합칠 옷을 하나 더 누르세요.':'');}
  draw();
 }
@@ -10516,45 +10689,82 @@ size.addEventListener('input',()=>{const p=pieces.get(sel);if(!p)return;const bb
  p.s=Math.max(.3,Math.min(1.2,Number(size.value)/100));const s=sc(p);p.ox=cx-(bb.x+bb.w/2)*s;p.oy=cy-(bb.y+bb.h/2)*s;p.dirty=true;sizeV.textContent=size.value+'%';draw();});
 $('sna-sm-front').onclick=()=>{if(!sel)return;const i=zorder.indexOf(sel);if(i<0)return;zorder.splice(i,1);if(i===zorder.length)zorder.unshift(sel);else zorder.push(sel);draw();};
 $('sna-sm-reset').onclick=()=>{resetAll();say('처음 배치로 돌렸어요.');};
-eraseBtn.onclick=()=>{brush=brush?null:'erase';eraseBtn.classList.toggle('kl8-active',!!brush);brushRow.hidden=!brush;
- brushRow.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('kl8-active',b.dataset.mode===brush));
+eraseBtn.onclick=()=>{brush=brush?null:'erase';eraseBtn.classList.toggle('on',!!brush);brushRow.hidden=!brush;
+ brushRow.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===brush));
  say(brush?'고른 옷(점선 상자)에서 남은 숫자·배지를 문질러 지우세요. 잘못 지운 곳은 ‘되살리기’로 문지르면 돌아와요.':'');};
-brushRow.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{brush=b.dataset.mode;brushRow.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('kl8-active',x===b));});
+brushRow.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{brush=b.dataset.mode;brushRow.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));});
 undoBtn.onclick=()=>{const s=strokes.pop();if(s){const p=pieces.get(s.id);if(p){p.mask.set(s.mask);p.dirty=true;}}undoBtn.disabled=!strokes.length;draw();};
 /* ---- 결과 ---- */
 function exportBlob(){
  const c=document.createElement('canvas');c.width=W;c.height=H;compose(c.getContext('2d'),1,false);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('사진을 만들지 못했어요.')),'image/jpeg',.95));
 }
+function finish(msg){order.forEach(id=>done.add(id));finished=true;renderPick();say(msg+' 다음 세트는 위에서 새 옷을 누르면 바로 시작돼요.');}
 applyBtn.onclick=async()=>{
- if(order.length<2)return;applyBtn.disabled=true;
- try{const blob=await exportBlob(),n=order.length;await window.SnaBoard.mergeClothes(order.slice(),blob);close();order=[];pieces.clear();
-  toast(`✓ 옷 ${n}장을 세트 한 장으로 합쳤어요. 잘못 합쳤으면 ‘↶ 되돌리기’를 누르세요.`);}
- catch(e){say('⚠ '+(e.message||e));applyBtn.disabled=false;}
+ if(order.length<2||!boardOk())return;applyBtn.disabled=true;
+ try{const blob=await exportBlob(),n=order.length;
+  window.SnaBoard.addClothesFiles([new File([blob],'set_'+Date.now()+'.jpg',{type:'image/jpeg'})]);
+  window.logActivity?.('세트 합치기: 대필판에 넣기',{count:n});
+  finish('✓ 대필판 옷 목록 맨 뒤에 넣었어요.');toast('✓ 합친 세트를 대필판 옷 목록에 넣었어요.');}
+ catch(e){say('⚠ '+(e.message||e));}
+ finally{draw();}
 };
 saveBtn.onclick=async()=>{
- if(order.length<2)return;try{const blob=await exportBlob();
-  await window.SnaShareFiles([new File([blob],'set_'+Date.now()+'.jpg',{type:'image/jpeg'})]);}catch(e){say('⚠ '+(e.message||e));}
+ if(order.length<2)return;saveBtn.disabled=true;
+ try{const blob=await exportBlob(),n=order.length;
+  const ok=await window.SnaShareFiles([new File([blob],'set_'+Date.now()+'.jpg',{type:'image/jpeg'})]);
+  if(ok!==false){window.logActivity?.('세트 합치기: 사진 저장',{count:n});finish('✓ 저장했어요.');}}
+ catch(e){say('⚠ '+(e.message||e));}
+ finally{draw();}
 };
-fileIn.addEventListener('change',async()=>{const files=[...fileIn.files];fileIn.value='';if(!files.length)return;
- const ids=window.SnaBoard?.addClothesFiles?.(files)||[];items=window.SnaBoard.listClothes();for(const id of ids)if(!order.includes(id))order.push(id);renderPick();await ensure();});
+/* ---- 사진 추가: 옷장 캡처(가로 사진)는 옷 추출 엔진으로 잘라서, 잘라 둔 옷 사진은 그대로 ---- */
+function sizeOf(file){return new Promise(r=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{r({w:i.naturalWidth,h:i.naturalHeight});URL.revokeObjectURL(u);};i.onerror=()=>{r(null);URL.revokeObjectURL(u);};i.src=u;});}
+async function waitFor(fn,ms){const t0=Date.now();while(Date.now()-t0<ms){if(fn())return true;await sleep(120);}return false;}
+async function extractShots(files){
+ const input=$('c_fileInput'),list=$('c_photoList');
+ if(!input||!list||!window.c_autoExtractAll)throw Error('옷 추출을 찾지 못했어요. 새로고침 후 다시 해 주세요.');
+ if(document.querySelector('#c_results .card')&&!await window.uiConfirm?.('👕 옷 추출에 있던 결과가 이번 옷장 캡처로 바뀌어요. 계속할까요?'))return null;
+ const saved={confirm:window.uiConfirm,alert:window.uiAlert};let found=0;
+ order=order.filter(id=>id[0]==='u');
+ try{
+  window.switchTab?.('clothes',true);
+  list.replaceChildren();
+  const ev=new Event('change');ev.snaFiles=files;input.dispatchEvent(ev);
+  if(!await waitFor(()=>list.querySelectorAll('.photo-button').length>=files.length,30000))throw Error('옷장 캡처를 열지 못했어요. 게임 화면 캡처(PNG·JPG)로 다시 올려 주세요.');
+  await sleep(150);
+  window.uiConfirm=async()=>true;window.uiAlert=async()=>true;
+  await window.c_autoExtractAll();
+  let last=-1,stable=0;
+  for(let t=0;t<160&&stable<2;t++){const n=document.querySelectorAll('#c_results .card img').length;if(n===last)stable++;else stable=0;last=n;await sleep(250);}
+  found=Math.max(0,last);
+ }finally{window.uiConfirm=saved.confirm;window.uiAlert=saved.alert;window.switchTab?.('setmerge',true);}
+ return found;
+}
+fileIn.addEventListener('change',async()=>{const files=[...fileIn.files];fileIn.value='';if(!files.length||busy)return;
+ busy++;draw();let msg='';
+ try{
+  const shots=[],cards=[];
+  for(const f of files){const s=await sizeOf(f);if(!s){msg='⚠ '+(f.name||'사진')+'을(를) 열지 못했어요.';continue;}(s.w>s.h*1.2?shots:cards).push(f);}
+  if(cards.length&&finished){finished=false;order=[];pieces.clear();}
+  for(const f of cards){const id='u'+(++seq);uploads.push({id,url:URL.createObjectURL(f),name:f.name||'올린 사진'});order.push(id);}
+  if(shots.length){
+   if(window.canUseFeature&&!window.canUseFeature('clothes'))throw Error('옷장 캡처를 자르려면 옷 추출 이용 권한이 필요해요.');
+   say(`옷장 캡처 ${shots.length}장에서 옷을 찾는 중…`);
+   const n=await extractShots(shots);
+   if(n!==null)msg=n?`옷 ${n}장을 찾았어요. 합칠 옷을 순서대로 누르세요.`:'옷장 캡처에서 옷을 찾지 못했어요. 👕 옷 추출에서 직접 골라 잘라 주세요.';
+  }
+ }catch(e){msg='⚠ '+(e.message||e);}
+ finally{busy--;}
+ refresh();await ensure();if(msg)say(msg);
+});
+const isOpen=()=>pane.classList.contains('active');
 let toastT=0;function toast(t){const el=$('sna-sm-toast');if(!el)return;el.textContent=t;el.hidden=false;el.style.opacity='1';clearTimeout(toastT);
  toastT=setTimeout(()=>{el.style.opacity='0';toastT=setTimeout(()=>{el.hidden=true;},350);},3200);}
-function close(){modal.hidden=true;brush=null;eraseBtn.classList.remove('kl8-active');brushRow.hidden=true;document.documentElement.style.overflow='';}
-$('sna-sm-close').onclick=close;
-modal.addEventListener('click',e=>{if(e.target===modal)close();});
-window.addEventListener('resize',()=>{if(!modal.hidden)draw();});
-function open(){
- if(!window.canUseFeature?.('board'))return window.uiAlert?.('대필판 이용 권한이 필요합니다.');
- items=window.SnaBoard?.listClothes?.()||[];
- const live=new Set(items.map(x=>x.id));for(const k of [...cache.keys()])if(!live.has(k))cache.delete(k);
- order=order.filter(id=>live.has(id));
- modal.hidden=false;document.documentElement.style.overflow='hidden';renderPick();
- if(order.length<2){pieces.clear();order=[];say(items.length<2?'대필판 옷 목록에 사진이 2장 이상 있어야 해요. ＋로 바로 추가할 수 있어요.':'');}
- ensure();
-}
-window.SnaSetMerge={open,close,_state:()=>({order:order.slice(),zorder:zorder.slice(),sel,W,H,pieces:[...pieces.values()].map(p=>({id:p.id,k:p.k,s:p.s,ox:p.ox,oy:p.oy,bbox:p.an.bbox,marks:p.mask.reduce((a,v)=>a+(v?1:0),0)}))})};
-document.getElementById('b_setMergeOpen')?.addEventListener('click',open);
+window.addEventListener('resize',()=>{if(isOpen())draw();});
+new MutationObserver(()=>{if(isOpen()&&!busy)refresh();}).observe(pane,{attributes:true,attributeFilter:['class']});
+function open(){window.switchTab?.('setmerge');}
+renderPick();
+window.SnaSetMerge={open,refresh,_state:()=>({order:order.slice(),zorder:zorder.slice(),sel,W,H,pieces:[...pieces.values()].map(p=>({id:p.id,k:p.k,s:p.s,ox:p.ox,oy:p.oy,bbox:p.an.bbox,marks:p.mask.reduce((a,v)=>a+(v?1:0),0)}))})};
 })();
 </script>
 
@@ -11264,13 +11474,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SnaK
  })();
 </script>
 
-<div class="sna-version-bar" id="sna-version-bar" aria-label="현재 버전">v13.5.5 · 세트 옷 합치기</div>
+<div class="sna-version-bar" id="sna-version-bar" aria-label="현재 버전">v13.5.8 · 총 테두리 자르기</div>
 <div id="sna-update-toast" role="status" hidden style="position:fixed;z-index:100200;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 48px);max-width:min(92vw,400px);background:#203757;border:1px solid #658abb;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 12px 26px #0009;font:13px system-ui;line-height:1.65">
- <strong>v13.5.5 업데이트 안내</strong><div><b>세트 합치기</b>: 대필판 옷 목록의 「🧩 세트 합치기」로 상의·하의처럼 따로 나온 세트 옷을 배경을 지워 한 장으로 합쳐요(숫자·배지 자동 제거, 끌어서 위치·크기 조절). v13.5.4: <b>관리자 창</b>: 회원 승인을 맨 위에 두고, 나머지 메뉴는 눌러서 여는 목록으로 접었어요. v13.5.3: <b>총 자르기 · 옷 추출</b>: 한 종류에 카드가 1~3장뿐인 사진에서 엉뚱한 곳이 잡히고 카드를 눌러도 선택되지 않던 문제를 고쳤어요. v13.5.2: <b>글씨 그림자 통일</b>: 대필 이름·보조 문구·옷 이름·총 레벨의 테두리와 그림자가 문의 문구와 똑같은 두께·거리로 그려지고, 사진 위 글씨 그림자도 문의 문구만큼 진하게 보여요. v13.5.0: <b>원클릭 대필</b>: 옷·총 캡처만 고르면 대필판이 자동으로 완성돼요(☰ 더보기 → ⚡ 원클릭 대필). 토큰을 충전하면 승인 대기 중인 계정도 이용할 수 있어요. v13.4.0: <b>총 자르기</b>: 총 스킨 목록의 카드도 경계선으로 정확히 찾아 모두 같은 크기로 잘립니다(회색·남색 카드 포함). v13.3.0: <b>옷 추출</b>: 옷장 사진의 카드를 경계선으로 정확히 찾아, 모든 카드가 같은 크기로 잘립니다(상의·바지·신발·가방·마스크·안경 모두). v13.2.1: <b>두 장 대필판 행·열</b>: 고스펙·중스펙 2장 연결에서 옷과 총기의 열(가로)×행(세로)을 직접 고를 수 있어요. 모든 사진은 같은 크기로 들어가고(사진을 키우지 않음), 판 크기가 배열에 맞춰 자동으로 바뀝니다. v13.1.0: <b>계정 보호</b>: 계정 공유 등 부정 이용 확인을 위해 이용 기록에 기기 종류·브라우저와 기기 구분용 무작위 번호가 함께 기록됩니다(개인 식별 정보는 기록하지 않습니다). v13.0.0: <b>킬로그 커팅 새 인식</b>: '킬 알림' 글자와 총 아이콘을 찾아 폰·패드 화면 크기와 상관없이 인식하고, 배경 삭제 없이 킬로그 직사각형 그대로 자릅니다. 위·아래로 붙은 장식도 직사각형 안에 포함됩니다. 서버 연결이 필요 없고, 사진을 추가하면 바로 잘립니다. 보정 화면은 없애고 버튼을 줄였습니다. <b>대필판 연동</b>: 킬로그 결과의 「🔫 대필판에 넣기」로 총기칸에 바로 붙이고, 대필판의 「🎯 총기칸 킬로그」에서 위치·크기를 조절할 수 있습니다. 작업 자동복구, 되돌리기, 고화질 저장, 사진 순서 변경, 추출 검토, 공통 공유, 킬로그 오른쪽 직각 고정이 추가됐습니다. v12.5.1: 킬로그 메뉴에 예시 사진을 포함했습니다. v12.5.0: 이미지 합치기 작업 설정의 되돌리기·다시 실행·이전 작업 복원 버튼 디자인을 개선했습니다. v12.5.0: 관리자 후기 목록의 게시 상태 동기화, 「전시관 게시 / 게시 취소 / 후기 삭제」 버튼을 정리했습니다. 새 후기 작성창에는 익명 전시 가능성을 사전 안내하며, 과거 비공개 후기는 자동 공개하지 않습니다. 기존 추출·통계·사진 삭제·관리자 후기 면제는 유지됩니다.</div>
+ <strong>v13.5.8 업데이트 안내</strong><div><b>✂ 총 테두리</b>: 총 카드를 다시 테두리 없이 잘라요. 옷처럼 위·아래·왼쪽·오른쪽을 따로 더 자르거나 덜 자를 수 있어요(0 = 기본). v13.5.7: <b>🧩 세트 합치기 탭</b>: 세트 합치기가 대필판에서 빠져 따로 된 탭이 됐어요. 옷장 캡처를 올리면 옷을 자동으로 찾아 주고, 합친 사진은 바로 저장하거나 대필판에 넣을 수 있어요. v13.5.6: <b>대필판 글자</b>: 옷·총 이름과 레벨을 더 크게 키울 수 있고(이름 160, 레벨 180까지), 이름과 레벨을 같이 쓰면 이름이 레벨 바로 위에 붙어요. v13.5.5: <b>세트 합치기</b>: 대필판 옷 목록의 「🧩 세트 합치기」로 상의·하의처럼 따로 나온 세트 옷을 배경을 지워 한 장으로 합쳐요(숫자·배지 자동 제거, 끌어서 위치·크기 조절). v13.5.4: <b>관리자 창</b>: 회원 승인을 맨 위에 두고, 나머지 메뉴는 눌러서 여는 목록으로 접었어요. v13.5.3: <b>총 자르기 · 옷 추출</b>: 한 종류에 카드가 1~3장뿐인 사진에서 엉뚱한 곳이 잡히고 카드를 눌러도 선택되지 않던 문제를 고쳤어요. v13.5.2: <b>글씨 그림자 통일</b>: 대필 이름·보조 문구·옷 이름·총 레벨의 테두리와 그림자가 문의 문구와 똑같은 두께·거리로 그려지고, 사진 위 글씨 그림자도 문의 문구만큼 진하게 보여요. v13.5.0: <b>원클릭 대필</b>: 옷·총 캡처만 고르면 대필판이 자동으로 완성돼요(☰ 더보기 → ⚡ 원클릭 대필). 토큰을 충전하면 승인 대기 중인 계정도 이용할 수 있어요. v13.4.0: <b>총 자르기</b>: 총 스킨 목록의 카드도 경계선으로 정확히 찾아 모두 같은 크기로 잘립니다(회색·남색 카드 포함). v13.3.0: <b>옷 추출</b>: 옷장 사진의 카드를 경계선으로 정확히 찾아, 모든 카드가 같은 크기로 잘립니다(상의·바지·신발·가방·마스크·안경 모두). v13.2.1: <b>두 장 대필판 행·열</b>: 고스펙·중스펙 2장 연결에서 옷과 총기의 열(가로)×행(세로)을 직접 고를 수 있어요. 모든 사진은 같은 크기로 들어가고(사진을 키우지 않음), 판 크기가 배열에 맞춰 자동으로 바뀝니다. v13.1.0: <b>계정 보호</b>: 계정 공유 등 부정 이용 확인을 위해 이용 기록에 기기 종류·브라우저와 기기 구분용 무작위 번호가 함께 기록됩니다(개인 식별 정보는 기록하지 않습니다). v13.0.0: <b>킬로그 커팅 새 인식</b>: '킬 알림' 글자와 총 아이콘을 찾아 폰·패드 화면 크기와 상관없이 인식하고, 배경 삭제 없이 킬로그 직사각형 그대로 자릅니다. 위·아래로 붙은 장식도 직사각형 안에 포함됩니다. 서버 연결이 필요 없고, 사진을 추가하면 바로 잘립니다. 보정 화면은 없애고 버튼을 줄였습니다. <b>대필판 연동</b>: 킬로그 결과의 「🔫 대필판에 넣기」로 총기칸에 바로 붙이고, 대필판의 「🎯 총기칸 킬로그」에서 위치·크기를 조절할 수 있습니다. 작업 자동복구, 되돌리기, 고화질 저장, 사진 순서 변경, 추출 검토, 공통 공유, 킬로그 오른쪽 직각 고정이 추가됐습니다. v12.5.1: 킬로그 메뉴에 예시 사진을 포함했습니다. v12.5.0: 이미지 합치기 작업 설정의 되돌리기·다시 실행·이전 작업 복원 버튼 디자인을 개선했습니다. v12.5.0: 관리자 후기 목록의 게시 상태 동기화, 「전시관 게시 / 게시 취소 / 후기 삭제」 버튼을 정리했습니다. 새 후기 작성창에는 익명 전시 가능성을 사전 안내하며, 과거 비공개 후기는 자동 공개하지 않습니다. 기존 추출·통계·사진 삭제·관리자 후기 면제는 유지됩니다.</div>
  <button id="sna-update-close" type="button" style="background:#93b6ff;color:#14223a;border:0;border-radius:8px;padding:7px 12px;font-weight:750;margin-top:5px">확인</button>
 </div>
 <script type="application/x-sniper-blocked" data-sna-original-script data-sna-script-type="">
- (()=>{const version='13.5.5';try{const key='sna_last_seen_version',old=localStorage.getItem(key);if(old!==version){const pop=document.getElementById('sna-update-toast');if(pop)pop.hidden=false;document.getElementById('sna-update-close')?.addEventListener('click',()=>{if(pop)pop.hidden=true;});localStorage.setItem(key,version);let n=document.getElementById('sna-version-bar');n.title='v13.5.5: 세트 옷 합치기 · 대필판 옷 목록';}}catch(_){} })();
+ (()=>{const version='13.5.8';try{const key='sna_last_seen_version',old=localStorage.getItem(key);if(old!==version){const pop=document.getElementById('sna-update-toast');if(pop)pop.hidden=false;document.getElementById('sna-update-close')?.addEventListener('click',()=>{if(pop)pop.hidden=true;});localStorage.setItem(key,version);let n=document.getElementById('sna-version-bar');n.title='v13.5.8: 총 테두리 자르기 (위·아래·왼쪽·오른쪽 조절)';}}catch(_){} })();
 </script>
 
 <div id="sna-review-modal" hidden role="dialog" aria-modal="true" aria-labelledby="sna-review-title">
@@ -11431,7 +11641,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SnaK
  const nav=document.querySelector('.global-tabs');
  const label=document.getElementById('sna-hud-module');
  if(!nav||!label)return;
- const modules={clothes:'옷 추출',guns:'총 자르기',kill:'킬로그 커팅',merge:'이미지 합치기',board:'대필판',gallery:'전시관',reviews:'이용 후기'};
+ const modules={clothes:'옷 추출',guns:'총 자르기',kill:'킬로그 커팅',merge:'이미지 합치기',board:'대필판',setmerge:'세트 합치기',gallery:'전시관',reviews:'이용 후기'};
  let last='';
  function update(){
  const current=nav.querySelector('button.active[id^="btn-"]');
